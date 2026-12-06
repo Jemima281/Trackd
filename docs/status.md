@@ -19,6 +19,7 @@ Every push to `main` goes live on Vercel within about a minute.
   24 per page
 - XP: 1 per minute spent + 50 for finishing
 - Ranks: Bronze → Legend, overall and per category, with an emblem per tier
+- Private accounts: Dex, stats, activity and XP history only for friends and group-mates (RLS)
 - Profiles: display name, bio, profile photo (Supabase Storage `avatars` bucket),
   banner, top 4 favourites, top genres
 - Genres: a rank per genre on the stats page, genre leaderboards, genre match on
@@ -58,6 +59,7 @@ Each file in `supabase/migrations/` is pasted into Supabase → SQL Editor
 | 0011_photos_genres.sql | profile photos, genre leaderboards |
 | 0012_more_categories_forums.sql | per-title discussions (and short-lived extra categories) |
 | 0013_final_categories.sql | final 6 categories (moves old rows), global leaderboard |
+| 0014_private_profiles.sql | private accounts (friends and group-mates only) |
 
 ## Settings outside the code
 

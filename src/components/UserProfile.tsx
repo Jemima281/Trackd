@@ -173,6 +173,31 @@ export default function UserProfile({ params }: { params: Promise<{ username: st
     </div>
   );
 
+  // A private account you can't see into: friends (and group-mates) get its
+  // entries back from the database; everyone else gets nothing.
+  const locked = profile.is_private && !isMe && entries.length === 0 && relation !== "friends";
+  if (locked) {
+    return (
+      <div className="flex flex-col gap-8 py-8">
+        <ProfileHeader profile={profile}>{actions}</ProfileHeader>
+        <section className="flex animate-rise flex-col items-center gap-3 rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-12 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.06]">
+            <svg viewBox="0 0 24 24" className="h-7 w-7 text-white/70" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="5" y="11" width="14" height="9.5" rx="2.2" />
+              <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+            </svg>
+          </span>
+          <h2 className="text-xl font-black">This account is private</h2>
+          <p className="max-w-xs text-sm text-white/55">
+            {relation === "sent"
+              ? `Your request is waiting. Once @${profile.username} accepts, you'll see their Dex, ranks and stats.`
+              : `Add @${profile.username} as a friend to see their Dex, ranks and stats.`}
+          </p>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-8 py-8">
       <ProfileHeader profile={profile}>{actions}</ProfileHeader>

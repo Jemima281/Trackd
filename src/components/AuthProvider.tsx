@@ -14,6 +14,7 @@ export type Profile = {
   avatar_url: string | null;
   banner: string | null;
   favorites: string[];
+  is_private?: boolean; // only friends and group-mates see the Dex
 };
 
 type AuthState = {

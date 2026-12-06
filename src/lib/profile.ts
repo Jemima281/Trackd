@@ -20,7 +20,7 @@ export const MAX_FAVORITES = 4;
 
 export type ProfileEdits = Pick<
   Profile,
-  "display_name" | "bio" | "avatar_url" | "banner" | "favorites"
+  "display_name" | "bio" | "avatar_url" | "banner" | "favorites" | "is_private"
 >;
 
 export async function updateProfile(userId: string, edits: ProfileEdits) {

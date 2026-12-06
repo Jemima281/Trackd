@@ -13,6 +13,7 @@ import {
   type Status,
 } from "@/lib/entries";
 import RatingPicker from "@/components/RatingPicker";
+import ProgressPicker from "@/components/ProgressPicker";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import { showXp } from "@/components/XpToast";
 import { CATEGORY } from "@/lib/categories";
@@ -110,11 +111,26 @@ export default function LogSheet({
   // Completed with a known total means all of it, even if the total arrived
   // after "Completed" was tapped.
   const allDone = status === "completed" && !!total;
-  const shownProgress = allDone ? total : Math.min(progress, limit);
+  // (Games can go past the main story, so "all of it" is a minimum there.)
+  const shownProgress = allDone ? Math.max(total, Math.min(progress, limit)) : Math.min(progress, limit);
   const xp = status ? xpFor(status, shownProgress, length.unitMinutes ?? null) : 0;
   // Books: e-readers show % rather than pages, so progress can be typed as either.
   const [inPercent, setInPercent] = useState(false);
   const percent = inPercent && media.type === "book" && !!total;
+
+  // Progress moves the status along: starting something marks it as in
+  // progress, reaching the end completes it, going back un-completes it.
+  function setProgressAndStatus(n: number) {
+    const next = Math.max(0, Math.min(n, limit));
+    setProgress(next);
+    if (total && next >= total) {
+      if (status !== "completed") setStatus("completed");
+    } else if (status === "completed" && total && next < total) {
+      setStatus("in_progress");
+    } else if ((status === null || status === "planning") && next > 0) {
+      setStatus("in_progress");
+    }
+  }
 
   function pickStatus(s: Status) {
     setStatus(s);
@@ -244,50 +260,41 @@ export default function LogSheet({
             </div>
 
             {!isMovie && (
-              <label className="flex items-center justify-between gap-3 text-sm font-medium text-white/70">
-                <span className="flex items-center gap-2">
-                  <span className="first-letter:uppercase">{percent ? "Read" : media.type === "game" ? "Hours played" : `${UNIT_NAMES[media.type]} done`}</span>
-                  {media.type === "book" && total && (
+              <ProgressPicker
+                label={
+                  percent
+                    ? "How far through"
+                    : media.type === "game"
+                      ? "Hours played"
+                      : `${UNIT_NAMES[media.type].charAt(0).toUpperCase()}${UNIT_NAMES[media.type].slice(1)} ${CATEGORY[media.type].did}`
+                }
+                value={percent ? Math.round((shownProgress / total) * 100) : shownProgress}
+                total={percent ? 100 : needsLength ? null : total}
+                max={percent ? 100 : limit}
+                suffix={percent ? "%" : undefined}
+                finishLabel={percent ? "Finished ✓" : undefined}
+                onChange={(n) => setProgressAndStatus(percent ? Math.round((n / 100) * total) : n)}
+                extra={
+                  media.type === "book" && total ? (
                     <button
                       type="button"
                       onClick={() => setInPercent((v) => !v)}
-                      className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-white/60 hover:bg-white/10"
+                      className="rounded-full border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-white/60 hover:bg-white/10"
                     >
-                      {percent ? "use pages" : "use %"}
+                      {percent ? "Use pages" : "Use %"}
                     </button>
-                  )}
-                </span>
-                <span className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={percent ? 100 : limit}
-                    value={percent ? Math.round((shownProgress / total) * 100) : shownProgress}
-                    readOnly={allDone}
-                    onChange={(e) => {
-                      const n = Math.max(0, Math.floor(Number(e.target.value) || 0));
-                      setProgress(percent ? Math.round((Math.min(n, 100) / 100) * total) : Math.min(n, limit));
-                    }}
-                    className="w-20 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-right text-base text-white outline-none focus:border-amber-400"
-                  />
-                  <span className="w-14 text-white/40">
-                    {percent ? "%" : needsLength ? "of …" : total ? `of ${total}` : "of ?"}
-                  </span>
-                </span>
-              </label>
-            )}
-            {!isMovie && !needsLength && !total && (
-              <p className="-mt-3 text-xs text-white/40">
-                {media.type === "game" ? (
-                  <>Enter roughly how many hours you&apos;ve played (your platform usually shows it).</>
-                ) : (
-                  <>
-                    Still running, so there&apos;s no official count. Enter how many{" "}
-                    {UNIT_NAMES[media.type]} you&apos;ve {CATEGORY[media.type].did} (up to {limit.toLocaleString()}).
-                  </>
-                )}
-              </p>
+                  ) : null
+                }
+                hint={
+                  needsLength
+                    ? "Looking up how long it is…"
+                    : total
+                      ? null
+                      : media.type === "game"
+                        ? "Roughly how many hours you've played (your console or Steam shows it)."
+                        : `Still running, so there's no official count yet. Add how many ${UNIT_NAMES[media.type]} you've ${CATEGORY[media.type].did}.`
+                }
+              />
             )}
 
             <RatingPicker value={rating} onChange={setRating} />

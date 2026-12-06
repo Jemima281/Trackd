@@ -76,6 +76,8 @@ export default function ProfilePage() {
       avatar_url: profile.avatar_url,
       banner: profile.banner,
       favorites: profile.favorites,
+      // Left out until changed, so saving works before the 0014 update is run.
+      is_private: profile.is_private,
     });
 
   if (loading) return <p className="py-24 text-center text-white/50">Loading…</p>;
@@ -327,6 +329,34 @@ export default function ProfilePage() {
             )}
           </div>
         )}
+      </Section>
+
+      <Section title="Privacy">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!!edits.is_private}
+          onClick={() => set({ is_private: !edits.is_private })}
+          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left hover:bg-white/[0.06]"
+        >
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-semibold">🔒 Private account</span>
+            <span className="text-xs text-white/45">
+              Only your friends and group-mates can see your Dex, ranks, stats and activity. You won&apos;t
+              appear on the global leaderboard. People can still find you and send a friend request.
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-300 ${edits.is_private ? "bg-amber-400" : "bg-white/15"}`}
+          >
+            <span
+              className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-300 ease-[var(--ease-spring)] ${
+                edits.is_private ? "translate-x-[22px]" : "translate-x-0.5"
+              }`}
+            />
+          </span>
+        </button>
       </Section>
 
       <section className="flex flex-col gap-2 border-t border-white/10 pt-8">
