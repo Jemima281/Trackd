@@ -47,15 +47,23 @@ async function searchSteam(query: string): Promise<MediaResult[]> {
 
 // IGDB when the app has Twitch credentials (every platform, covers, time to
 // beat); Steam otherwise, or if IGDB is down.
-export async function searchGamesOnServer(query: string): Promise<{ source: "igdb" | "steam"; results: MediaResult[] }> {
+export async function searchGamesOnServer(
+  query: string,
+): Promise<{ source: "igdb" | "steam"; igdb: string; results: MediaResult[] }> {
+  // `igdb` says why Steam was used (never any secret), to make setup checkable.
+  let igdb = igdbConfigured() ? "ok" : "not configured (IGDB_CLIENT_ID / IGDB_CLIENT_SECRET missing)";
   if (igdbConfigured()) {
     try {
-      return { source: "igdb", results: await searchIgdb(query) };
+      return { source: "igdb", igdb, results: await searchIgdb(query) };
     } catch (err) {
       console.error("IGDB search failed, falling back to Steam:", err);
+      const message = err instanceof Error ? err.message : String(err);
+      igdb = /token request returned (\d+)/.test(message)
+        ? `Twitch rejected the credentials (${message.match(/returned (\d+)/)![1]}): check the Client ID and secret`
+        : `IGDB error: ${message.replace(/Bearer \S+/g, "").slice(0, 120)}`;
     }
   }
-  return { source: "steam", results: (await searchSteam(query)).slice(0, 24) };
+  return { source: "steam", igdb, results: (await searchSteam(query)).slice(0, 24) };
 }
 
 // Year and genres for a Steam game (search results don't include them).
