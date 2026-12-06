@@ -79,18 +79,23 @@ function rank(games: IgdbGame[], query: string) {
   const q = simplify(query);
   const score = (g: IgdbGame) => {
     const name = simplify(g.name);
-    return (name === q ? 15 : 0) + (name.startsWith(q) ? 4 : 0) + Math.log10(1 + (g.total_rating_count ?? 0)) * 12;
+    // Fan projects tend to have no release date and no ratings.
+    const unknown = !g.first_release_date && !g.total_rating_count ? -10 : 0;
+    return (name === q ? 15 : 0) + (name.startsWith(q) ? 4 : 0) + unknown + Math.log10(1 + (g.total_rating_count ?? 0)) * 12;
   };
   return [...games].sort((a, b) => score(b) - score(a));
 }
 
 async function findGames(query: string, typeField: "game_type" | "category") {
   const q = clean(query);
+  // "pokemon" should also match the accented "Pokémon" in titles.
+  const accented = q.replace(/pokemon/gi, "pokémon");
+  const nameMatch = accented === q ? `name ~ *"${q}"*` : `(name ~ *"${q}"* | name ~ *"${accented}"*)`;
   // Two lookups: IGDB's fuzzy search, and titles containing the words sorted
   // by popularity (so "pokemon" finds the main games, not just fan ones).
   const [searched, popular] = await Promise.all([
     igdb<IgdbGame[]>("games", `search "${q}"; fields ${FIELDS},${typeField}; where version_parent = null; limit 40;`),
-    igdb<IgdbGame[]>("games", `fields ${FIELDS},${typeField}; where name ~ *"${q}"* & version_parent = null & total_rating_count > 0; sort total_rating_count desc; limit 20;`).catch(
+    igdb<IgdbGame[]>("games", `fields ${FIELDS},${typeField}; where ${nameMatch} & version_parent = null & total_rating_count > 0; sort total_rating_count desc; limit 20;`).catch(
       () => [] as IgdbGame[],
     ),
   ]);
