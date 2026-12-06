@@ -103,7 +103,8 @@ export default function LogSheet({
   const total = length.totalUnits ?? null;
   // Highest progress allowed: the real total, or a safe cap for ongoing series.
   // An ongoing series' count is "so far", so allow going a little past it.
-  const limit = length.ongoing
+  // Games too: "time to beat" is the main story, and people play past it.
+  const limit = length.ongoing || media.type === "game"
     ? Math.max(total ?? 0, length.maxUnits ?? MAX_UNKNOWN_UNITS)
     : (total ?? length.maxUnits ?? MAX_UNKNOWN_UNITS);
   // Completed with a known total means all of it, even if the total arrived

@@ -57,17 +57,19 @@ async function searchMoviesAndTv(query: string, type: "movie" | "tv") {
   return json.results;
 }
 
-// Games: video games from Steam (through /api/games) and Wikidata, and visual
-// novels straight from VNDB, merged. A VN that's also on Steam shows once, as the VN
+// Games: video games through /api/games (IGDB, or Steam + Wikidata without
+// IGDB credentials) and visual novels straight from VNDB, merged. A VN that's also on Steam shows once, as the VN
 // (VNDB knows how long it takes).
 async function searchGames(query: string) {
-  const [steam, wiki, vns] = await Promise.all([
-    fetch(`/api/games?q=${encodeURIComponent(query)}`)
-      .then((r) => (r.ok ? r.json() : { results: [] }))
-      .then((j: { results: MediaResult[] }) => j.results)
-      .catch(() => [] as MediaResult[]),
-    searchWikidataGames(query).catch(() => [] as MediaResult[]),
-    searchVNs(query).catch(() => [] as MediaResult[]),
+  const vnsPending = searchVNs(query).catch(() => [] as MediaResult[]);
+  const server: { source?: string; results: MediaResult[] } = await fetch(`/api/games?q=${encodeURIComponent(query)}`)
+    .then((r) => (r.ok ? r.json() : { results: [] }))
+    .catch(() => ({ results: [] }));
+  const steam = server.results;
+  // IGDB already covers every platform; Wikidata only fills Steam's gaps.
+  const [wiki, vns] = await Promise.all([
+    server.source === "igdb" ? ([] as MediaResult[]) : searchWikidataGames(query).catch(() => [] as MediaResult[]),
+    vnsPending,
   ]);
   const simplify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
   // Steam first (it has covers); Wikidata fills in what Steam doesn't sell.

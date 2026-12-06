@@ -11,7 +11,8 @@ Every push to `main` goes live on Vercel within about a minute.
 - Accounts (sign up / log in) and profiles with usernames
 - Categories: Anime, Manga (incl. manhwa/manhua), Movies, TV, Books, Games (video games + VNs).
 - Search: anime + manga (AniList), movies + TV (TMDB), books (Open Library, Apple Books covers),
-  games (Steam on the server, Wikidata in the browser for non-Steam games, VNDB for VNs).
+  games (IGDB with time-to-beat when IGDB_CLIENT_ID/IGDB_CLIENT_SECRET are set in Vercel, else Steam +
+  Wikidata; VNDB for VNs).
   Japanese animation is kept out of Movies/TV so it only counts once, under Anime.
 - Logging: Planning / Watching / Dropped / Completed, 0.0–10.0 rating, progress
 - Dex: search, sort (recent, rating, title, XP, year), rating and genre filters,

@@ -17,6 +17,15 @@ const ALIASES: Record<string, string[]> = {
   "ecchi": ["Ecchi"],
   "massively multiplayer": [],
   "rpg": ["RPG"],
+  "role-playing (rpg)": ["RPG"],
+  "hack and slash/beat 'em up": ["Action"],
+  "platform": ["Platformer"],
+  "real time strategy (rts)": ["Strategy"],
+  "turn-based strategy (tbs)": ["Strategy"],
+  "point-and-click": ["Adventure"],
+  "card & board game": ["Card Game"],
+  "visual novel": [],
+  "indie": [],
 };
 
 function titleCase(s: string) {

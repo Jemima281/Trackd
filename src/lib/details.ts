@@ -120,7 +120,9 @@ export async function lookUpLength(key: string): Promise<Length> {
   if (source === "steam" && /^\d+$/.test(id ?? "")) {
     return { totalUnits: null, unitMinutes: 60, maxUnits: 3000, ...(await steamDetails(id).catch(() => ({}))) };
   }
-  if (source === "wikidata" && /^Q\d+$/.test(id ?? "")) return { totalUnits: null, unitMinutes: 60, maxUnits: 3000 };
+  if ((source === "wikidata" && /^Q\d+$/.test(id ?? "")) || (source === "igdb" && /^\d+$/.test(id ?? ""))) {
+    return { totalUnits: null, unitMinutes: 60, maxUnits: 3000 };
+  }
   // VN lengths come with the search result; nothing more to look up.
   if (source === "vndb" && /^v\d+$/.test(id ?? "")) return { totalUnits: null, unitMinutes: 60, maxUnits: 500 };
   if (!id || !/^\d+$/.test(id)) throw new Error(`Bad key: ${key}`);

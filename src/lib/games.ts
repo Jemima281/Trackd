@@ -4,6 +4,7 @@
 // hours played.
 
 import { normalizeGenres } from "@/lib/genres";
+import { igdbConfigured, searchIgdb } from "@/lib/igdb";
 import type { MediaResult } from "@/lib/search";
 
 type SteamItem = { type: string; id: number; name: string; metascore?: string };
@@ -44,8 +45,17 @@ async function searchSteam(query: string): Promise<MediaResult[]> {
     }));
 }
 
-export async function searchGamesOnServer(query: string) {
-  return (await searchSteam(query)).slice(0, 24);
+// IGDB when the app has Twitch credentials (every platform, covers, time to
+// beat); Steam otherwise, or if IGDB is down.
+export async function searchGamesOnServer(query: string): Promise<{ source: "igdb" | "steam"; results: MediaResult[] }> {
+  if (igdbConfigured()) {
+    try {
+      return { source: "igdb", results: await searchIgdb(query) };
+    } catch (err) {
+      console.error("IGDB search failed, falling back to Steam:", err);
+    }
+  }
+  return { source: "steam", results: (await searchSteam(query)).slice(0, 24) };
 }
 
 // Year and genres for a Steam game (search results don't include them).
