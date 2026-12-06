@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import {
   deleteEntry,
@@ -13,9 +13,12 @@ import {
   type Status,
 } from "@/lib/entries";
 import RatingPicker from "@/components/RatingPicker";
+import AnimatedNumber from "@/components/AnimatedNumber";
+import { showXp } from "@/components/XpToast";
 import { CATEGORY } from "@/lib/categories";
 import type { MediaResult } from "@/lib/search";
 import { MAX_UNKNOWN_UNITS, UNIT_NAMES, xpFor } from "@/lib/xp";
+import { discussionHref, postCounts, rememberMedia } from "@/lib/forum";
 
 // Pop-up for adding an item to your Dex or changing how it's logged.
 export default function LogSheet({
@@ -39,6 +42,25 @@ export default function LogSheet({
   const [error, setError] = useState<string | null>(null);
 
   const isMovie = media.type === "movie";
+
+  // Slide away before unmounting, rather than vanishing.
+  const [closing, setClosing] = useState(false);
+  const close = useCallback(() => {
+    setClosing(true);
+    setTimeout(onClose, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 230);
+  }, [onClose]);
+
+  // How many posts this title's discussion has (quietly 0 if unavailable).
+  const [posts, setPosts] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    postCounts([media.key])
+      .then((m) => !cancelled && setPosts(m.get(media.key) ?? 0))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [media.key]);
 
   // Movies and TV don't include their length in search results, and ongoing
   // series have no official total, so look those up when the sheet opens.
@@ -102,27 +124,27 @@ export default function LogSheet({
 
   // Close on Escape.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [close]);
 
   async function save() {
     if (!user || !status) return;
     setBusy(true);
     setError(null);
     try {
-      onSaved(
-        await saveEntry(
-          user.id,
-          { ...media, totalUnits: total, unitMinutes: length.unitMinutes ?? null },
-          status,
-          rating,
-          shownProgress,
-          entry,
-        ),
+      const saved = await saveEntry(
+        user.id,
+        { ...media, totalUnits: total, unitMinutes: length.unitMinutes ?? null },
+        status,
+        rating,
+        shownProgress,
+        entry,
       );
-      onClose();
+      onSaved(saved);
+      showXp(saved.xp - (entry?.xp ?? 0), media.title);
+      close();
     } catch {
       setError("Couldn't save. Try again in a moment.");
       setBusy(false);
@@ -136,7 +158,7 @@ export default function LogSheet({
     try {
       await deleteEntry(entry.id);
       onDeleted(media.key);
-      onClose();
+      close();
     } catch {
       setError("Couldn't remove it. Try again in a moment.");
       setBusy(false);
@@ -145,13 +167,15 @@ export default function LogSheet({
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center"
-      onClick={onClose}
+      className={`fixed inset-0 z-20 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center ${closing ? "animate-fade-out" : "animate-fade"}`}
+      onClick={close}
     >
       <div
         role="dialog"
         aria-label={`Log ${media.title}`}
-        className="flex max-h-[90vh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border border-white/10 bg-[#15151c] p-6 pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:rounded-3xl sm:pb-6"
+        className={`relative flex max-h-[90vh] w-full max-w-md flex-col gap-5 overflow-y-auto rounded-t-3xl border border-white/10 bg-[#15151c] p-6 pt-7 pb-[calc(2.5rem+env(safe-area-inset-bottom))] shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.8)] sm:rounded-3xl sm:pb-6 ${
+          closing ? "animate-sheet-out sm:animate-dialog-out" : "animate-sheet sm:animate-dialog"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex gap-4">
@@ -163,12 +187,22 @@ export default function LogSheet({
               className="aspect-[2/3] w-20 shrink-0 rounded-lg object-cover"
             />
           )}
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-col">
             <h2 className="text-xl font-black leading-tight">{media.title}</h2>
             {media.subtitle && <p className="text-sm text-white/60">{media.subtitle}</p>}
             <p className="text-sm text-white/40">
               {[media.year, media.details].filter(Boolean).join(" · ")}
             </p>
+            <Link
+              href={discussionHref(media.key)}
+              onClick={() => {
+                rememberMedia(media);
+                close();
+              }}
+              className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-white/75 hover:border-amber-400/60 hover:text-white"
+            >
+              💬 Discussion{posts ? <span className="text-amber-400">{posts}</span> : null}
+            </Link>
           </div>
         </div>
 
@@ -189,9 +223,10 @@ export default function LogSheet({
                 <button
                   key={s}
                   onClick={() => pickStatus(s)}
+                  aria-pressed={status === s}
                   className={`rounded-xl border px-4 py-3 text-sm font-semibold transition ${
                     status === s
-                      ? STATUS_STYLES[s].button
+                      ? `${STATUS_STYLES[s].button} animate-pop`
                       : "border-white/10 text-white/70 hover:bg-white/5"
                   }`}
                 >
@@ -251,7 +286,7 @@ export default function LogSheet({
                 <p className="text-center text-sm text-white/60">
                   Worth{" "}
                   <span className="font-black text-amber-400">
-                    {needsLength ? "…" : xp.toLocaleString()} XP
+                    {needsLength ? "…" : <AnimatedNumber value={xp} />} XP
                   </span>
                 </p>
               )}

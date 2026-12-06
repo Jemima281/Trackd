@@ -312,7 +312,7 @@ function GenreRanks({
                   </span>
                   <span className="mt-1 block h-1.5 w-full rounded-full bg-white/[0.06]">
                     <span
-                      className="block h-1.5 rounded-full bg-amber-400"
+                      className="block h-1.5 animate-grow rounded-full bg-amber-400"
                       style={{ width: `${Math.max(2, (g.xp / max) * 100)}%` }}
                     />
                   </span>

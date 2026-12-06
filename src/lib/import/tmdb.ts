@@ -96,6 +96,27 @@ export async function importLetterboxd(files: File[], onProgress?: OnProgress) {
   return matchAll([...films.values()], onProgress);
 }
 
+// ---- Letterboxd by username: the public diary feed (recent films) ----
+
+export async function importLetterboxdUser(username: string, onProgress?: OnProgress) {
+  const res = await fetch(`/api/import/letterboxd?user=${encodeURIComponent(username)}`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? `Letterboxd lookup failed (${res.status}).`);
+  const films: { tmdb: number; title: string; year: number | null; rating: number | null; date: string | null }[] = body.films ?? [];
+  if (!films.length) throw new Error("That diary is empty or private. Log some films on Letterboxd first.");
+  return matchAll(
+    films.map((f) => ({
+      request: { tmdb: f.tmdb },
+      label: `${f.title}${f.year ? ` (${f.year})` : ""}`,
+      status: "completed" as Status,
+      // Letterboxd uses 0.5–5 stars; we use 0–10.
+      rating: f.rating ? f.rating * 2 : null,
+      date: isoDate(f.date ?? undefined),
+    })),
+    onProgress,
+  );
+}
+
 // ---- IMDb: ratings.csv and/or watchlist.csv ----
 
 const IMDB_TYPES: Record<string, "movie" | "tv"> = {

@@ -33,6 +33,9 @@ export const CATEGORY_SCALE: Record<MediaType, number> = {
   manhwa: 0.35,
   book: 0.35,
   movie: 0.3,
+  comic: 0.3,
+  vn: 0.4,
+  music: 0.25,
 };
 
 // Genre ranks: every title counts fully towards each of its genres, on a

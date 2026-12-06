@@ -34,6 +34,7 @@ export function readingTime(pages: number, minutesEach: number) {
 type OpenLibraryDoc = {
   key: string; // "/works/OL45804W"
   title: string;
+  subtitle?: string; // "The Killing Joke" for "Batman"
   original_title?: string; // set when an edition in the reader's language renamed it
   author_name?: string[];
   author_key?: string[];
@@ -131,16 +132,27 @@ function genresFrom(subjects: string[] = []) {
   return out;
 }
 
-export function fromOpenLibrary(docs: OpenLibraryDoc[]): MediaResult[] {
+// Comics and graphic novels (not manga, which has its own category).
+const COMIC_SUBJECT = /comic|graphic novel|superhero/i;
+const MANGA_SUBJECT = /manga|manhwa|webtoon|manhua/i;
+export function isComic(d: { subject?: string[] }) {
+  const subjects = d.subject ?? [];
+  if (subjects.some((s) => MANGA_SUBJECT.test(s))) return false;
+  const hits = subjects.filter((s) => COMIC_SUBJECT.test(s)).length;
+  // A share, not a count: The Hobbit has a few comic tags from its adaptation.
+  return subjects.length > 0 && hits / subjects.length >= 0.12;
+}
+
+export function fromOpenLibrary(docs: OpenLibraryDoc[], kind: "book" | "comic" = "book"): MediaResult[] {
   return docs
     .filter((d) => d.key?.startsWith("/works/") && d.title)
     .map((d) => {
       // Medians over ~3000 pages are omnibus editions skewing the count.
       const pages = d.number_of_pages_median && d.number_of_pages_median <= 3000 ? d.number_of_pages_median : null;
-      const minutes = minutesPerPage(d.subject, pages);
+      const minutes = kind === "comic" ? COMIC_MINUTES_PER_PAGE : minutesPerPage(d.subject, pages);
       return {
         key: `ol:${d.key.replace("/works/", "")}`,
-        type: "book" as const,
+        type: kind,
         title: d.title.replace(/\s+/g, " ").trim(),
         subtitle: d.author_name?.slice(0, 2).join(", ") ?? null,
         year: d.first_publish_year ?? null,
@@ -166,7 +178,11 @@ function inReaderLanguage(d: OpenLibraryDoc, language: string | undefined): Open
     title = (language === "eng" ? parts.find((t) => /\b(the|of|and|a)\b/i.test(t)) : null) ?? d.title;
   }
   title = title.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*:\s*a novel$/i, "").trim();
-  if (!title || title === d.title) return { ...d, cover_i: edition.cover_i ?? d.cover_i };
+  // Only swap when the work's title is in another language: a shorter English
+  // edition title ("Batman") would lose detail ("Batman: The Killing Joke").
+  const workWords = new Set(words(d.title));
+  const sameLanguage = /^[\x00-\x7f]*$/.test(d.title) && words(title).every((w) => workWords.has(w));
+  if (!title || title === d.title || sameLanguage) return { ...d, cover_i: edition.cover_i ?? d.cover_i };
   return { ...d, title, original_title: d.title, cover_i: edition.cover_i ?? d.cover_i };
 }
 
@@ -217,13 +233,20 @@ async function appleBooks(query: string): Promise<AppleBook[]> {
   }
 }
 
+// "Saga: Volume One" and "Saga, Vol. 1" are the same book.
+const NUMBERS: Record<string, string> = { one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
+const matchKey = (text: string) =>
+  words(text)
+    .map((w) => (w === "volume" || w === "vol" || w === "book" ? "v" : (NUMBERS[w] ?? w)))
+    .join(" ");
+
 function appleCover(d: OpenLibraryDoc, apple: AppleBook[]) {
-  const title = words(d.title).join(" ");
+  const title = matchKey(d.title);
   const surnames = (d.author_name ?? []).map((n) => words(n).at(-1)).filter(Boolean) as string[];
   const found = apple.find((a) => {
     // "Harry Potter and the Sorcerer's Stone (Enhanced Edition)"
     const name = (a.trackName ?? "").replace(/\s*[([][^)\]]*[)\]]\s*/g, " ");
-    const same = words(name).join(" ") === title || words(name.split(":")[0]).join(" ") === title;
+    const same = matchKey(name) === title || matchKey(name.split(":")[0]) === title;
     const by = words(a.artistName ?? "");
     return same && surnames.some((s) => by.includes(s)) && a.artworkUrl100;
   });
@@ -231,14 +254,14 @@ function appleCover(d: OpenLibraryDoc, apple: AppleBook[]) {
   return found?.artworkUrl100?.replace(/\/\d+x\d+bb\./, "/600x600bb.") ?? null;
 }
 
-export async function searchBooks(query: string) {
+export async function searchBooks(query: string, kind: "book" | "comic" = "book") {
   const lang = (typeof navigator !== "undefined" && navigator.language?.slice(0, 2).toLowerCase()) || "en";
   const params = new URLSearchParams({
     q: query,
     limit: "40", // extra, since cleaning drops some
     lang, // titles in the reader's language where an edition has one
     fields: [
-      "key,title,author_name,author_key,first_publish_year,cover_i,number_of_pages_median,subject",
+      "key,title,subtitle,author_name,author_key,first_publish_year,cover_i,number_of_pages_median,subject",
       "edition_count,readinglog_count,language",
       "editions,editions.key,editions.title,editions.language,editions.cover_i",
     ].join(","),
@@ -248,13 +271,22 @@ export async function searchBooks(query: string) {
   if (!res.ok) throw new Error(`Open Library returned ${res.status}`);
   const [json, apple] = await Promise.all([res.json(), applePending]);
   const docs = ((json.docs ?? []) as OpenLibraryDoc[]).map((d) => inReaderLanguage(d, LANGUAGES[lang]));
-  const kept = cleanResults(docs, query, lang).slice(0, 24);
+  // Comics live in their own category, so each tab only shows its own kind.
+  const ofKind = docs
+    .filter((d) => (kind === "comic" ? isComic(d) : !isComic(d)))
+    // Comics are often filed as "Batman" + subtitle "The Killing Joke".
+    .map((d) =>
+      kind === "comic" && d.subtitle && d.title.length < 30 && !d.title.toLowerCase().includes(d.subtitle.toLowerCase())
+        ? { ...d, title: `${d.title}: ${d.subtitle}` }
+        : d,
+    );
+  const kept = cleanResults(ofKind, query, lang).slice(0, 24);
   const names = await authorNamesIn(lang, kept);
   const withNames = kept.map((d) => {
     const name = d.author_key?.[0] && names.get(d.author_key[0]);
     return name ? { ...d, author_name: [name, ...(d.author_name ?? []).slice(1)] } : d;
   });
-  return fromOpenLibrary(withNames).map((book, i) => {
+  return fromOpenLibrary(withNames, kind).map((book, i) => {
     const cover = appleCover(withNames[i], apple);
     return cover ? { ...book, cover } : book;
   });

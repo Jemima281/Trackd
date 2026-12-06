@@ -5,7 +5,7 @@ export default function RankProgress({ rank, unit = "XP" }: { rank: Rank; unit?:
     <div className="flex w-full flex-col gap-1.5">
       <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
         <div
-          className={`h-full rounded-full ${TIER_STYLES[rank.tier].bar}`}
+          className={`h-full animate-grow rounded-full ${TIER_STYLES[rank.tier].bar}`}
           style={{ width: `${Math.max(2, rank.progress * 100)}%` }}
         />
       </div>

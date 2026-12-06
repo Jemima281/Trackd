@@ -47,6 +47,8 @@ export default function LogInPage() {
         <Field
           label="Email"
           type="email"
+          autoCapitalize="none"
+          autoCorrect="off"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="email"

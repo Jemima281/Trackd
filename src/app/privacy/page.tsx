@@ -45,8 +45,9 @@ export default function PrivacyPage() {
           <li><b className="text-white">Resend</b> sends account emails.</li>
         </ul>
         <p>
-          When you search, your phone asks AniList, Open Library, Apple Books, Wikidata and (through
-          Shuin&apos;s server) TMDB, MangaUpdates and MangaDex for results. Those services see the
+          When you search, your phone asks AniList, Open Library, Apple Books, Wikidata and VNDB,
+          and (through Shuin&apos;s server) TMDB, Deezer, MangaUpdates, MangaDex and Letterboxd,
+          for results. Those services see the
           search and, for the ones your phone asks directly, your IP address, as with any
           website.
         </p>

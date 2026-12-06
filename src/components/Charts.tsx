@@ -98,7 +98,7 @@ export function BarList({
             </div>
             <div className="h-2 w-full rounded-full bg-white/[0.06]">
               <div
-                className="h-2 rounded-full"
+                className="h-2 animate-grow rounded-full"
                 style={{ width: `${Math.max(2, (d.value / max) * 100)}%`, background: ACCENT }}
               />
             </div>

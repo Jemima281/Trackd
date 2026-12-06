@@ -218,9 +218,10 @@ export default function DexBrowser({
           {pageCount > 1 && ` · page ${current} of ${pageCount}`}
         </p>
         <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
-          {pageItems.map((e) => (
+          {pageItems.map((e, i) => (
             <MediaCard
               key={e.id}
+              index={i}
               item={entryToMedia(e)}
               entry={e}
               onClick={onSelect ? () => onSelect(e) : undefined}

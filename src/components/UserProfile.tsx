@@ -191,8 +191,8 @@ export default function UserProfile({ params }: { params: Promise<{ username: st
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-black">Favourites</h2>
           <div className="grid grid-cols-4 gap-2">
-            {favorites.map((e) => (
-              <MediaCard key={e.id} item={entryToMedia(e)} entry={e} />
+            {favorites.map((e, i) => (
+              <MediaCard key={e.id} index={i} item={entryToMedia(e)} entry={e} />
             ))}
           </div>
         </section>

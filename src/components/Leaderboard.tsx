@@ -37,9 +37,10 @@ function Row({
 }) {
   return (
     <div
-      className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+      className={`flex animate-rise items-center gap-3 rounded-2xl border px-4 py-3 ${
         isMe ? "border-amber-400/40 bg-amber-400/[0.06]" : "border-white/10 bg-white/[0.03]"
       }`}
+      style={{ animationDelay: `${Math.min((place - 1) % 20, 10) * 40}ms` }}
     >
       {row.xp > 0 && place <= 3 ? (
         <span className="w-6 text-center text-xl">{MEDALS[place - 1]}</span>

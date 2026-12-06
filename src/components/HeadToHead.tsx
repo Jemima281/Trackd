@@ -199,7 +199,7 @@ export default function HeadToHead({ params }: { params: Promise<{ username: str
               <div className="flex h-2.5 overflow-hidden rounded-full bg-white/10">
                 {a + b > 0 && (
                   <>
-                    <div className="bg-amber-400" style={{ width: `${share * 100}%` }} />
+                    <div className="animate-grow bg-amber-400" style={{ width: `${share * 100}%` }} />
                     <div className="flex-1 bg-sky-400" />
                   </>
                 )}

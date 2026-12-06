@@ -5,7 +5,10 @@ export const metadata: Metadata = { title: "About · Shuin" };
 
 const SOURCES = [
   { name: "AniList", href: "https://anilist.co", what: "anime, manga and manhwa" },
-  { name: "Open Library", href: "https://openlibrary.org", what: "books" },
+  { name: "Open Library", href: "https://openlibrary.org", what: "books and comics" },
+  { name: "VNDB", href: "https://vndb.org", what: "visual novels (data under the Open Database License)" },
+  { name: "Deezer", href: "https://www.deezer.com", what: "music" },
+  { name: "Letterboxd", href: "https://letterboxd.com", what: "film imports from your public diary" },
   { name: "Apple Books", href: "https://books.apple.com", what: "book covers" },
   { name: "MangaUpdates", href: "https://www.mangaupdates.com", what: "chapter counts" },
   { name: "MangaDex", href: "https://mangadex.org", what: "chapter counts" },
@@ -16,8 +19,8 @@ export default function AboutPage() {
   return (
     <InfoPage title="About Shuin">
       <p>
-        Shuin turns everything you watch and read into XP. Log anime, manga, manhwa, movies, TV
-        and books, rank up from Bronze to Legend, and see where you stand against your friends.
+        Shuin turns everything you watch, read, play and listen to into XP. Log anime, manga,
+        manhwa, comics, movies, TV, books, visual novels and music, rank up from Bronze to Legend, and see where you stand against your friends.
       </p>
 
       <Section title="Where the data comes from">

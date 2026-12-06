@@ -3,6 +3,7 @@
 
 import { aniListQuery, aniListToMedia, MEDIA_FIELDS, type AniListMedia } from "@/lib/anilist";
 import { searchBooks } from "@/lib/books";
+import { searchVNs } from "@/lib/vn";
 
 import type { MediaType } from "@/lib/categories";
 export { MEDIA_TYPES, type MediaType } from "@/lib/categories";
@@ -60,6 +61,14 @@ async function searchMoviesAndTv(query: string, type: "movie" | "tv") {
   return json.results;
 }
 
+// Albums go through our own /api/music route; see src/lib/music.ts.
+async function searchMusic(query: string) {
+  const res = await fetch(`/api/music?q=${encodeURIComponent(query)}`);
+  if (!res.ok) throw new Error(`Music search returned ${res.status}`);
+  const json: { results: MediaResult[] } = await res.json();
+  return json.results;
+}
+
 export async function searchMedia(type: MediaType, query: string): Promise<MediaResult[]> {
   switch (type) {
     case "anime":
@@ -71,5 +80,11 @@ export async function searchMedia(type: MediaType, query: string): Promise<Media
       return searchMoviesAndTv(query, type);
     case "book":
       return searchBooks(query);
+    case "comic":
+      return searchBooks(query, "comic");
+    case "vn":
+      return searchVNs(query);
+    case "music":
+      return searchMusic(query);
   }
 }

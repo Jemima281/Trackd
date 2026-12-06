@@ -192,10 +192,12 @@ async function showWithLength(id: number) {
 }
 
 export type MatchRequest =
-  | { title: string; year?: number | null } // movie by title (Letterboxd)
-  | { imdb: string; runtime?: number | null }; // movie or show by IMDb id
+  | { title: string; year?: number | null } // movie by title (Letterboxd export)
+  | { imdb: string; runtime?: number | null } // movie or show by IMDb id
+  | { tmdb: number }; // movie by TMDB id (Letterboxd feed)
 
 export async function matchOne(req: MatchRequest): Promise<MediaResult | null> {
+  if ("tmdb" in req) return Number.isInteger(req.tmdb) && req.tmdb > 0 ? movieWithLength(req.tmdb) : null;
   if ("imdb" in req) {
     if (!/^tt\d+$/.test(req.imdb)) return null;
     const found = await tmdbGet(`/find/${req.imdb}?external_source=imdb_id`);

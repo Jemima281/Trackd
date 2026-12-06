@@ -5,6 +5,8 @@ import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
 import Nav from "@/components/Nav";
 import AuthProvider from "@/components/AuthProvider";
+import PageTransition from "@/components/PageTransition";
+import XpToast from "@/components/XpToast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,6 +47,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={null}>
             <InstallPrompt />
           </Suspense>
+          <Suspense fallback={null}>
+            <PageTransition />
+          </Suspense>
+          <XpToast />
         </AuthProvider>
       </body>
     </html>

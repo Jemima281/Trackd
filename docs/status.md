@@ -9,7 +9,8 @@ Every push to `main` goes live on Vercel within about a minute.
 ## What's built
 
 - Accounts (sign up / log in) and profiles with usernames
-- Search: anime, manga, manhwa (AniList), movies + TV (TMDB), books (Open Library).
+- Search: anime, manga, manhwa (AniList), movies + TV (TMDB), books + comics (Open Library,
+  Apple Books covers), visual novels (VNDB, all-ages only), music (Deezer, iTunes fallback).
   Japanese animation is kept out of Movies/TV so it only counts once, under Anime.
 - Logging: Planning / Watching / Dropped / Completed, 0.0–10.0 rating, progress
 - Dex: search, sort (recent, rating, title, XP, year), rating and genre filters,
@@ -29,7 +30,10 @@ Every push to `main` goes live on Vercel within about a minute.
 - Friends: requests, public profiles (`/u/username`), leaderboard
   (this week / all time, per category), head-to-head (`/compare/username`)
 - Activity feed on the home page
-- Import from AniList, MyAnimeList, Letterboxd, IMDb
+- Import from AniList, MyAnimeList, Letterboxd (by username from the public diary feed, or the
+  full export), IMDb
+- Discussions: a forum per title (`/media/<key>`), with replies, likes and spoiler tags
+- Motion: tap feedback, sheet/dialog springs, page fades, staggered grids, XP toast
 - Installable to a phone home screen
 
 ## Database setup
@@ -50,6 +54,7 @@ Each file in `supabase/migrations/` is pasted into Supabase → SQL Editor
 | 0009_progress_caps.sql | limits on progress for ongoing series |
 | 0010_categories_groups_stats.sql | manhwa + books, genres, groups, statistics |
 | 0011_photos_genres.sql | profile photos, genre leaderboards |
+| 0012_more_categories_forums.sql | comics, VNs, music; per-title discussions |
 
 ## Settings outside the code
 

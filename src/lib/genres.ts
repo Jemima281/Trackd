@@ -15,6 +15,14 @@ const ALIASES: Record<string, string[]> = {
   "fiction": [],
   "animation": [], // everything in Anime is animated; not a useful genre
   "ecchi": ["Ecchi"],
+  "rap/hip hop": ["Hip-Hop"],
+  "hip-hop/rap": ["Hip-Hop"],
+  "hip hop": ["Hip-Hop"],
+  "r&b/soul": ["R&B"],
+  "r&b": ["R&B"],
+  "electro": ["Electronic"],
+  "films/games": ["Soundtrack"],
+  "soundtrack": ["Soundtrack"],
 };
 
 function titleCase(s: string) {

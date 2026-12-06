@@ -83,13 +83,19 @@ export default function SignUpPage() {
           label="Username"
           hint="3–20 characters: letters, numbers and _"
           value={username}
-          onChange={(e) => setUsername(e.target.value.toLowerCase())}
+          // Lowercasing as you type makes the caret jump on iPhone; it's done on submit.
+          onChange={(e) => setUsername(e.target.value)}
           autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           required
         />
         <Field
           label="Email"
           type="email"
+          autoCapitalize="none"
+          autoCorrect="off"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="email"

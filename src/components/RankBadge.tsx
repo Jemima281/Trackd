@@ -565,6 +565,61 @@ function Books({ p }: { p: Palette }) {
   );
 }
 
+
+function ComicBurst({ p }: { p: Palette }) {
+  // A "POW!" burst, the way comics draw an impact.
+  const spikes = 12;
+  const points = Array.from({ length: spikes * 2 }, (_, i) => {
+    const a = (i * Math.PI) / spikes - Math.PI / 2;
+    const r = i % 2 ? 22 : 36;
+    return `${(100 + Math.cos(a) * r * 1.08).toFixed(1)},${(106 + Math.sin(a) * r).toFixed(1)}`;
+  }).join(" ");
+  const inner = Array.from({ length: spikes * 2 }, (_, i) => {
+    const a = (i * Math.PI) / spikes - Math.PI / 2 + 0.12;
+    const r = i % 2 ? 15 : 26;
+    return `${(100 + Math.cos(a) * r * 1.08).toFixed(1)},${(106 + Math.sin(a) * r).toFixed(1)}`;
+  }).join(" ");
+  return (
+    <g>
+      <polygon points={points} fill="#ef4444" stroke={p.deep} strokeWidth="2" strokeLinejoin="round" />
+      <polygon points={inner} fill="#fde047" stroke={p.deep} strokeWidth="1.2" strokeLinejoin="round" />
+      <text x="100" y="113" textAnchor="middle" fontSize="19" fontWeight="900" fontFamily="Impact, Arial Black, sans-serif" fill="#1f1f1f" transform="rotate(-8 100 106)">POW!</text>
+    </g>
+  );
+}
+
+function VisualNovel({ p }: { p: Palette }) {
+  // A game screen: a character above a dialogue box.
+  return (
+    <g>
+      <rect x="64" y="72" width="72" height="66" rx="6" fill="#1e1b4b" stroke={p.deep} strokeWidth="1.8" />
+      <circle cx="100" cy="92" r="11" fill={p.light} />
+      <path d="M80 118 C82 104 118 104 120 118 Z" fill={p.mid} />
+      <rect x="69" y="113" width="62" height="20" rx="4" fill="#fff" fillOpacity="0.92" stroke={p.deep} strokeWidth="1.2" />
+      <path d="M75 120 H113 M75 126 H103" stroke="#1e1b4b" strokeWidth="2" strokeLinecap="round" />
+      <path d="M121 127 l4 3 l-4 3 Z" fill="#ec4899" />
+    </g>
+  );
+}
+
+function Vinyl({ p }: { p: Palette }) {
+  // A record with a note.
+  return (
+    <g>
+      <circle cx="96" cy="110" r="32" fill="#111" stroke={p.deep} strokeWidth="2" />
+      {[26, 21, 16].map((r) => (
+        <circle key={r} cx="96" cy="110" r={r} fill="none" stroke="#fff" strokeOpacity="0.14" strokeWidth="1.2" />
+      ))}
+      <circle cx="96" cy="110" r="10" fill={p.mid} />
+      <circle cx="96" cy="110" r="2.5" fill={p.deep} />
+      <path d="M86 92 A22 22 0 0 1 112 96" stroke="#fff" strokeOpacity="0.35" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <path d="M126 74 V100" stroke={p.light} strokeWidth="3" strokeLinecap="round" />
+      <path d="M126 74 Q136 76 138 86" stroke={p.light} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <ellipse cx="121" cy="101" rx="6" ry="4.5" fill={p.light} transform="rotate(-20 121 101)" />
+    </g>
+  );
+}
+
 // Some icons are drawn small; scale them to fill the medallion evenly.
 const ICON_SCALE: Record<MediaType | "overall", number> = {
   overall: 1.3,
@@ -574,6 +629,9 @@ const ICON_SCALE: Record<MediaType | "overall", number> = {
   movie: 1.05,
   tv: 1.15,
   book: 1,
+  comic: 1.05,
+  vn: 1,
+  music: 1,
 };
 
 // The icon shows what the rank is for; the frame shows how high it is.
@@ -585,6 +643,9 @@ const ICONS: Record<MediaType | "overall", (props: { p: Palette }) => React.Reac
   movie: Clapper,
   tv: Television,
   book: Books,
+  comic: ComicBurst,
+  vn: VisualNovel,
+  music: Vinyl,
 };
 
 // ---------- the emblem ----------

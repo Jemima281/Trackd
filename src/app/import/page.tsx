@@ -6,12 +6,12 @@ import { useAuth } from "@/components/AuthProvider";
 import { describeError } from "@/components/LoadError";
 import { importAniListUser, importMalFile } from "@/lib/import/anilist";
 import { saveImport } from "@/lib/import/save";
-import { importImdb, importLetterboxd } from "@/lib/import/tmdb";
+import { importImdb, importLetterboxd, importLetterboxdUser } from "@/lib/import/tmdb";
 import type { ImportResult } from "@/lib/import/types";
 import { STATUSES, statusLabel } from "@/lib/entries";
 import { xpFor } from "@/lib/xp";
 
-type Source = "anilist" | "mal" | "letterboxd" | "imdb";
+type Source = "anilist" | "mal" | "letterboxd-user" | "letterboxd" | "imdb";
 
 const SOURCES: {
   id: Source;
@@ -42,15 +42,30 @@ const SOURCES: {
     ),
   },
   {
-    id: "letterboxd",
+    id: "letterboxd-user",
     name: "Letterboxd",
-    covers: "Movies",
+    covers: "Recent films",
+    input: "username",
+    steps: (
+      <>
+        Just enter your Letterboxd username. This brings in your most recent diary entries (about
+        the last 50 films) with your ratings. For your whole history, use{" "}
+        <b>Letterboxd (full export)</b>.
+      </>
+    ),
+  },
+  {
+    id: "letterboxd",
+    name: "Letterboxd (full export)",
+    covers: "All your films",
     input: "file",
     accept: ".zip,.csv",
     steps: (
       <>
-        On Letterboxd go to <b>Settings → Data → Export your data</b>, then upload the .zip you
-        get here.
+        Letterboxd&apos;s export is only on the desktop site. On your phone, open{" "}
+        <b>letterboxd.com</b> in Safari and tap <b>aA → Request Desktop Website</b> (Chrome:{" "}
+        <b>⋮ → Desktop site</b>). Log in, go to <b>Settings → Data → Export your data</b>, then
+        upload the .zip here. On a computer, just go to Settings → Data.
       </>
     ),
   },
@@ -108,7 +123,9 @@ export default function ImportPage() {
           ? await importAniListUser(username, onProgress)
           : source === "mal"
             ? await importMalFile(files[0], onProgress)
-            : source === "letterboxd"
+            : source === "letterboxd-user"
+              ? await importLetterboxdUser(username, onProgress)
+              : source === "letterboxd"
               ? await importLetterboxd(files, onProgress)
               : await importImdb(files, onProgress);
       setStage({ kind: "review", result });
@@ -178,7 +195,10 @@ export default function ImportPage() {
               <input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="AniList username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={source === "letterboxd-user" ? "Letterboxd username" : "AniList username"}
                 className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 outline-none focus:border-amber-400"
               />
             ) : (

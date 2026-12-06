@@ -11,18 +11,22 @@ export default function MediaCard({
   item,
   entry,
   onClick,
+  index = 0,
 }: {
   item: MediaResult;
   entry?: Entry | null;
   onClick?: () => void;
+  index?: number; // position in its grid, for a staggered entrance
 }) {
   const [broken, setBroken] = useState(false);
 
   return (
-    <button onClick={onClick} className="group flex w-full min-w-0 flex-col gap-2 text-left">
-      <div
-        className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-white/10 bg-white/5 transition group-hover:border-amber-400/60"
-      >
+    <button
+      onClick={onClick}
+      className="group flex w-full min-w-0 animate-rise flex-col gap-2 text-left"
+      style={{ animationDelay: `${Math.min(index, 18) * 28}ms` }}
+    >
+      <div className="lift relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-white/10 bg-white/5 shadow-black/60 transition-[border-color,box-shadow] duration-300 group-hover:border-amber-400/60 group-hover:shadow-xl">
         {item.cover && !broken ? (
           // Covers come from many hosts, so a plain <img> is simpler than next/image here.
           // eslint-disable-next-line @next/next/no-img-element
@@ -31,7 +35,7 @@ export default function MediaCard({
             alt=""
             loading="lazy"
             onError={() => setBroken(true)}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:scale-[1.05]"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-4xl opacity-40">
@@ -40,7 +44,7 @@ export default function MediaCard({
         )}
         {entry && (
           <span
-            className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[entry.status].badge}`}
+            className={`absolute left-1.5 top-1.5 animate-fade rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[entry.status].badge}`}
           >
             {statusLabel(entry.status, item.type)}
           </span>

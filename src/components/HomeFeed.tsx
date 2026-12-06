@@ -7,12 +7,13 @@ import Avatar from "@/components/Avatar";
 import { describeError } from "@/components/LoadError";
 import { STATUS_STYLES, statusLabel } from "@/lib/entries";
 import { describeAction, getFeed, timeAgo, type FeedItem } from "@/lib/feed";
+import { discussionHref } from "@/lib/forum";
 import { formatRating } from "@/lib/rating";
 
-function FeedRow({ item }: { item: FeedItem }) {
+function FeedRow({ item, index }: { item: FeedItem; index: number }) {
   const showProgress = item.status === "in_progress" && item.total_units && item.media_type !== "movie";
   return (
-    <div className="flex gap-3 border-b border-white/5 py-4 last:border-0">
+    <div className="flex animate-rise gap-3 border-b border-white/5 py-4 last:border-0" style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}>
       <Link href={`/u/${item.username}`} className="shrink-0">
         <Avatar username={item.username} url={item.avatar_url} />
       </Link>
@@ -21,7 +22,10 @@ function FeedRow({ item }: { item: FeedItem }) {
           <Link href={`/u/${item.username}`} className="font-bold text-white hover:underline">
             {item.display_name || `@${item.username}`}
           </Link>{" "}
-          {describeAction(item)} <span className="font-bold text-white">{item.title}</span>
+          {describeAction(item)}{" "}
+          <Link href={discussionHref(item.media_key)} className="font-bold text-white hover:underline">
+            {item.title}
+          </Link>
           {item.rating != null && (
             <span className="ml-1 whitespace-nowrap font-bold text-amber-400">
               ★ {formatRating(item.rating)}
@@ -128,8 +132,8 @@ export default function HomeFeed() {
           </p>
         ) : (
           <>
-            {items.map((item) => (
-              <FeedRow key={item.id} item={item} />
+            {items.map((item, i) => (
+              <FeedRow key={item.id} item={item} index={i} />
             ))}
             {more && (
               <button

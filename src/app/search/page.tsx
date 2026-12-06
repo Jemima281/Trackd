@@ -131,7 +131,15 @@ export default function SearchPage() {
           Lots of searches right now. Trying again in a few seconds…
         </p>
       ) : status !== "done" && shown.length === 0 ? (
-        <p className="py-16 text-center text-white/50">Searching…</p>
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6" aria-label="Searching…">
+          {Array.from({ length: 9 }, (_, i) => (
+            <div key={i} className="flex animate-fade flex-col gap-2" style={{ animationDelay: `${i * 40}ms` }}>
+              <div className="skeleton aspect-[2/3] rounded-xl" />
+              <div className="skeleton h-3 w-4/5 rounded" />
+              <div className="skeleton h-2.5 w-1/2 rounded" />
+            </div>
+          ))}
+        </div>
       ) : status === "done" && shown.length === 0 && !otherTab ? (
         <p className="py-16 text-center text-white/50">
           Nothing found for &ldquo;{trimmed}&rdquo; in {tab.label}. Check the spelling?
@@ -153,9 +161,10 @@ export default function SearchPage() {
               status === "loading" ? "opacity-50" : ""
             }`}
           >
-            {shown.map((r) => (
+            {shown.map((r, i) => (
               <MediaCard
                 key={r.key}
+                index={i}
                 item={r}
                 entry={user ? entries[r.key] : null}
                 onClick={() => setSelected(r)}

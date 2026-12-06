@@ -4,6 +4,7 @@
 
 import { MANGA_MINUTES_PER_CHAPTER, MANHWA_MINUTES_PER_CHAPTER } from "@/lib/anilist";
 import { minutesPerPage, MINUTES_PER_PAGE } from "@/lib/books";
+import { albumLength } from "@/lib/music";
 import { capFromStartYear, MAX_UNKNOWN_UNITS } from "@/lib/xp";
 
 export type Length = {
@@ -112,6 +113,9 @@ async function bookLength(id: string): Promise<Length> {
 export async function lookUpLength(key: string): Promise<Length> {
   const [source, id] = key.split(":");
   if (source === "ol" && /^OL\d+W$/.test(id ?? "")) return bookLength(id);
+  if ((source === "deezer" || source === "itunes") && /^\d+$/.test(id ?? "")) return albumLength(source, id);
+  // VN lengths come with the search result; nothing more to look up.
+  if (source === "vndb" && /^v\d+$/.test(id ?? "")) return { totalUnits: null, unitMinutes: 60, maxUnits: 200 };
   if (!id || !/^\d+$/.test(id)) throw new Error(`Bad key: ${key}`);
 
   switch (source) {

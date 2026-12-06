@@ -1,5 +1,6 @@
 import Link from "next/link";
 import RankBadge from "@/components/RankBadge";
+import AnimatedNumber from "@/components/AnimatedNumber";
 import RankProgress from "@/components/RankProgress";
 import { CATEGORIES } from "@/lib/categories";
 import { CATEGORY_SCALE, rankFor, TIER_STYLES } from "@/lib/ranks";
@@ -25,11 +26,19 @@ export default function RankOverview({
 
   return (
     <>
-      <section className="flex flex-col items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-transparent px-6 py-10 text-center">
+      <section className="relative flex animate-rise flex-col items-center gap-4 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-transparent px-6 py-10 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">{title}</p>
-        <RankBadge rank={rank} size="lg" />
+        <div className="relative">
+          {/* A glow in the tier's colour behind the emblem. */}
+          <div aria-hidden className={`absolute inset-6 rounded-full opacity-35 blur-3xl ${TIER_STYLES[rank.tier].bar}`} />
+          <div className="relative animate-float">
+            <RankBadge rank={rank} size="lg" />
+          </div>
+        </div>
         <h2 className={`text-4xl font-black ${TIER_STYLES[rank.tier].text}`}>{rank.name}</h2>
-        <p className="text-lg font-bold">{xp.toLocaleString()} XP</p>
+        <p className="text-lg font-bold">
+          <AnimatedNumber value={xp} from={0} duration={1200} /> XP
+        </p>
         <div className="w-full max-w-sm">
           <RankProgress rank={rank} />
         </div>
@@ -52,7 +61,7 @@ export default function RankOverview({
           {overallHref && <span className="text-xs text-white/40">Tap for stats</span>}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          {CATEGORIES.map((c) => {
+          {CATEGORIES.map((c, i) => {
             const r = rankFor(byType[c.type], CATEGORY_SCALE[c.type]);
             const href = stats(c.type);
             const body = (
@@ -70,17 +79,19 @@ export default function RankOverview({
                 {href && <span className="text-xl text-white/30 transition group-hover:text-white/70">›</span>}
               </>
             );
-            const card = "flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4";
+            const card = "flex animate-rise items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4";
+            const delay = { animationDelay: `${120 + i * 45}ms` };
             return href ? (
               <Link
                 key={c.type}
                 href={href}
+                style={delay}
                 className={`group ${card} transition hover:border-white/25 hover:bg-white/[0.06] active:scale-[0.99]`}
               >
                 {body}
               </Link>
             ) : (
-              <div key={c.type} className={card}>
+              <div key={c.type} style={delay} className={card}>
                 {body}
               </div>
             );

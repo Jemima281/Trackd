@@ -270,13 +270,13 @@ export default function ShareRankCard({
 
       {open && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-40 flex animate-fade items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           onClick={() => setOpen(false)}
         >
           <div
             role="dialog"
             aria-label="Share your rank"
-            className="flex max-h-full w-full max-w-sm flex-col items-center gap-4"
+            className="flex max-h-full w-full max-w-sm animate-dialog flex-col items-center gap-4"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawn off-screen, then converted to an image. */}
