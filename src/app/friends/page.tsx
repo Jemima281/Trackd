@@ -1,5 +1,6 @@
 "use client";
 
+import SearchField from "@/components/SearchField";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth, type Profile } from "@/components/AuthProvider";
@@ -16,7 +17,7 @@ import {
   type Connection,
 } from "@/lib/friends";
 import { shownName } from "@/lib/profile";
-import { getLeaderboard } from "@/lib/stats";
+import { getGlobalLeaderboard, getLeaderboard } from "@/lib/stats";
 
 function SmallButton({
   onClick,
@@ -66,6 +67,7 @@ export default function FriendsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const [query, setQuery] = useState("");
+  const [board, setBoard] = useState<"friends" | "everyone">("friends");
   const [found, setFound] = useState<Profile[]>([]);
 
   const reload = useCallback(async () => {
@@ -145,10 +147,9 @@ export default function FriendsPage() {
       <h1 className="text-4xl font-black">Friends</h1>
 
       <section className="flex flex-col gap-3">
-        <input
-          type="search"
+        <SearchField
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onValue={setQuery}
           placeholder="Find people by @username"
           className="rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-lg outline-none transition focus:border-amber-400"
         />
@@ -213,10 +214,25 @@ export default function FriendsPage() {
       <GroupsStrip />
 
       <Leaderboard
-        load={getLeaderboard}
+        key={board}
+        load={board === "friends" ? getLeaderboard : getGlobalLeaderboard}
         reloadKey={connections}
         meId={user.id}
+        heading={
+          <div className="flex min-w-0 items-center gap-1 rounded-full bg-white/[0.06] p-1">
+            {(["friends", "everyone"] as const).map((b) => (
+              <button
+                key={b}
+                onClick={() => setBoard(b)}
+                className={`rounded-full px-3 py-1 text-sm font-black capitalize ${board === b ? "bg-amber-400 text-black" : "text-white/60 hover:text-white"}`}
+              >
+                {b === "friends" ? "Friends" : "🌍 Everyone"}
+              </button>
+            ))}
+          </div>
+        }
         rowAction={(row) =>
+          board === "friends" &&
           friends.some((f) => f.profile.id === row.user_id) && (
             <button
               title="Remove friend"
@@ -232,6 +248,7 @@ export default function FriendsPage() {
           )
         }
         empty={
+          board === "friends" &&
           friends.length === 0 && (
             <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-white/50">
               It&apos;s lonely up here. Search for someone&apos;s @username above to add them.

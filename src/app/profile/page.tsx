@@ -1,5 +1,6 @@
 "use client";
 
+import SearchField from "@/components/SearchField";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -276,15 +277,15 @@ export default function ProfilePage() {
         {picking && (
           <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
             <div className="flex gap-2">
-              <input
-                type="search"
+              <SearchField
                 value={pickQuery}
-                onChange={(e) => {
-                  setPickQuery(e.target.value);
+                onValue={(v) => {
+                  setPickQuery(v);
                   setPickPage(1);
                 }}
                 placeholder="Search your Dex…"
-                className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-base outline-none focus:border-amber-400"
+                wrapperClassName="min-w-0 flex-1"
+                className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-base outline-none focus:border-amber-400"
               />
               <button
                 onClick={() => setPicking(false)}

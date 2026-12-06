@@ -1,5 +1,6 @@
 "use client";
 
+import SearchField from "@/components/SearchField";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import LogSheet from "@/components/LogSheet";
@@ -77,20 +78,14 @@ export default function SearchPage() {
 
   const showResults = trimmed.length >= 2;
   const shown = results.filter((r) => r.type === type);
-  // The Manga tab also finds Korean titles, which live under Manhwa. Point
-  // there when the best match is one of them (e.g. "solo leveling").
-  const best = results[0];
-  const otherTab = best && best.type !== type ? TABS.find((t) => t.type === best.type) : undefined;
-  const othersThere = results.filter((r) => r.type === best?.type).length;
 
   return (
     <div className="flex flex-col gap-6 py-8">
       <h1 className="text-4xl font-black">Search</h1>
 
-      <input
-        type="search"
+      <SearchField
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onValue={setQuery}
         placeholder={`Search ${tab.label.toLowerCase()}…`}
         autoFocus
         className="rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-lg outline-none transition focus:border-amber-400"
@@ -140,22 +135,12 @@ export default function SearchPage() {
             </div>
           ))}
         </div>
-      ) : status === "done" && shown.length === 0 && !otherTab ? (
+      ) : status === "done" && shown.length === 0 ? (
         <p className="py-16 text-center text-white/50">
           Nothing found for &ldquo;{trimmed}&rdquo; in {tab.label}. Check the spelling?
         </p>
       ) : (
         <>
-          {status === "done" && otherTab && (
-            <button
-              onClick={() => setType(otherTab.type)}
-              className="-mt-2 rounded-2xl border border-amber-400/30 bg-amber-400/5 px-4 py-3 text-left text-sm text-white/70 hover:bg-amber-400/10"
-            >
-              <b className="text-white">{best.title}</b>
-              {othersThere > 1 ? ` and ${othersThere - 1} more` : ""} found under{" "}
-              <span className="font-bold text-amber-400">{otherTab.label} →</span>
-            </button>
-          )}
           <div
             className={`grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6 transition-opacity ${
               status === "loading" ? "opacity-50" : ""

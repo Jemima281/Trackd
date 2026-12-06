@@ -51,7 +51,7 @@ export function fromVndb(list: VndbVn[]): MediaResult[] {
     const cover = v.image && v.image.sexual < 0.5 && v.image.violence < 1.5 ? v.image.url : null;
     return {
       key: `vndb:${v.id}`,
-      type: "vn" as const,
+      type: "game" as const,
       title: v.title,
       subtitle: v.alttitle && v.alttitle !== v.title ? v.alttitle : null,
       year: v.released ? Number(v.released.slice(0, 4)) || null : null,

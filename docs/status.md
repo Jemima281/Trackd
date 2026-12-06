@@ -9,8 +9,9 @@ Every push to `main` goes live on Vercel within about a minute.
 ## What's built
 
 - Accounts (sign up / log in) and profiles with usernames
-- Search: anime, manga, manhwa (AniList), movies + TV (TMDB), books + comics (Open Library,
-  Apple Books covers), visual novels (VNDB, all-ages only), music (Deezer, iTunes fallback).
+- Categories: Anime, Manga (incl. manhwa/manhua), Movies, TV, Books, Games (video games + VNs).
+- Search: anime + manga (AniList), movies + TV (TMDB), books (Open Library, Apple Books covers),
+  games (Steam on the server, Wikidata in the browser for non-Steam games, VNDB for VNs).
   Japanese animation is kept out of Movies/TV so it only counts once, under Anime.
 - Logging: Planning / Watching / Dropped / Completed, 0.0–10.0 rating, progress
 - Dex: search, sort (recent, rating, title, XP, year), rating and genre filters,
@@ -27,7 +28,7 @@ Every push to `main` goes live on Vercel within about a minute.
   month, statuses, score distribution, genres, decades, highest rated, time sinks
 - Shareable rank card (story-sized image, from the Ranks page)
 - Friend groups with their own leaderboard and invite links (`/groups/...`)
-- Friends: requests, public profiles (`/u/username`), leaderboard
+- Friends: requests, public profiles (`/u/username`), friends and global (🌍 Everyone) leaderboards
   (this week / all time, per category), head-to-head (`/compare/username`)
 - Activity feed on the home page
 - Import from AniList, MyAnimeList, Letterboxd (by username from the public diary feed, or the
@@ -54,7 +55,8 @@ Each file in `supabase/migrations/` is pasted into Supabase → SQL Editor
 | 0009_progress_caps.sql | limits on progress for ongoing series |
 | 0010_categories_groups_stats.sql | manhwa + books, genres, groups, statistics |
 | 0011_photos_genres.sql | profile photos, genre leaderboards |
-| 0012_more_categories_forums.sql | comics, VNs, music; per-title discussions |
+| 0012_more_categories_forums.sql | per-title discussions (and short-lived extra categories) |
+| 0013_final_categories.sql | final 6 categories (moves old rows), global leaderboard |
 
 ## Settings outside the code
 

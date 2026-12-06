@@ -6,7 +6,7 @@ import type { MediaType } from "@/lib/search";
 
 // Rank emblems, drawn as SVG, Liftoff-style: the icon shows the category
 // (trophy for overall, katanas for anime, open manga, a webtoon phone for
-// manhwa, clapperboard for movies, a TV set for TV, a stack of books) and the bevelled hexagon frame shows the tier,
+// manga, clapperboard for movies, a TV set for TV, a stack of books) and the bevelled hexagon frame shows the tier,
 // growing more ornate as you climb:
 //   Bronze riveted hexagon · Silver side blades + gem · Gold laurels + gem ·
 //   Platinum feathered wings · Diamond crystal wings + diamond ·
@@ -527,24 +527,6 @@ function Trophy({ p }: { p: Palette }) {
   );
 }
 
-function Webtoon({ p }: { p: Palette }) {
-  // A phone showing a vertical comic strip, the way manhwa are read.
-  return (
-    <g>
-      <rect x="78" y="66" width="44" height="76" rx="8" fill="#1d1d2b" stroke={p.deep} strokeWidth="1.8" />
-      <rect x="82" y="74" width="36" height="60" rx="2" fill="#f7f3ea" />
-      <rect x="85" y="77" width="30" height="16" rx="1.5" fill={p.light} stroke={p.dark} strokeWidth="1" />
-      <circle cx="93" cy="85" r="4" fill={p.mid} />
-      <rect x="85" y="96" width="30" height="20" rx="1.5" fill="#fff" stroke={p.dark} strokeWidth="1" />
-      <path d="M89 112 L95 102 L101 112 Z" fill={p.dark} opacity="0.8" />
-      <ellipse cx="108" cy="103" rx="5" ry="3.4" fill="#fff" stroke={p.dark} strokeWidth="0.9" />
-      <rect x="85" y="119" width="30" height="12" rx="1.5" fill={p.light} stroke={p.dark} strokeWidth="1" />
-      <rect x="94" y="69" width="12" height="2.2" rx="1.1" fill="#3a3a4a" />
-      {/* scroll arrow */}
-      <path d="M131 92 V124 M126 118 L131 125 L136 118" stroke={p.light} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  );
-}
 
 function Books({ p }: { p: Palette }) {
   // A stack of hardcovers.
@@ -566,56 +548,27 @@ function Books({ p }: { p: Palette }) {
 }
 
 
-function ComicBurst({ p }: { p: Palette }) {
-  // A "POW!" burst, the way comics draw an impact.
-  const spikes = 12;
-  const points = Array.from({ length: spikes * 2 }, (_, i) => {
-    const a = (i * Math.PI) / spikes - Math.PI / 2;
-    const r = i % 2 ? 22 : 36;
-    return `${(100 + Math.cos(a) * r * 1.08).toFixed(1)},${(106 + Math.sin(a) * r).toFixed(1)}`;
-  }).join(" ");
-  const inner = Array.from({ length: spikes * 2 }, (_, i) => {
-    const a = (i * Math.PI) / spikes - Math.PI / 2 + 0.12;
-    const r = i % 2 ? 15 : 26;
-    return `${(100 + Math.cos(a) * r * 1.08).toFixed(1)},${(106 + Math.sin(a) * r).toFixed(1)}`;
-  }).join(" ");
-  return (
-    <g>
-      <polygon points={points} fill="#ef4444" stroke={p.deep} strokeWidth="2" strokeLinejoin="round" />
-      <polygon points={inner} fill="#fde047" stroke={p.deep} strokeWidth="1.2" strokeLinejoin="round" />
-      <text x="100" y="113" textAnchor="middle" fontSize="19" fontWeight="900" fontFamily="Impact, Arial Black, sans-serif" fill="#1f1f1f" transform="rotate(-8 100 106)">POW!</text>
-    </g>
-  );
-}
 
-function VisualNovel({ p }: { p: Palette }) {
-  // A game screen: a character above a dialogue box.
-  return (
-    <g>
-      <rect x="64" y="72" width="72" height="66" rx="6" fill="#1e1b4b" stroke={p.deep} strokeWidth="1.8" />
-      <circle cx="100" cy="92" r="11" fill={p.light} />
-      <path d="M80 118 C82 104 118 104 120 118 Z" fill={p.mid} />
-      <rect x="69" y="113" width="62" height="20" rx="4" fill="#fff" fillOpacity="0.92" stroke={p.deep} strokeWidth="1.2" />
-      <path d="M75 120 H113 M75 126 H103" stroke="#1e1b4b" strokeWidth="2" strokeLinecap="round" />
-      <path d="M121 127 l4 3 l-4 3 Z" fill="#ec4899" />
-    </g>
-  );
-}
 
-function Vinyl({ p }: { p: Palette }) {
-  // A record with a note.
+
+
+function Gamepad({ p }: { p: Palette }) {
+  // A controller.
   return (
     <g>
-      <circle cx="96" cy="110" r="32" fill="#111" stroke={p.deep} strokeWidth="2" />
-      {[26, 21, 16].map((r) => (
-        <circle key={r} cx="96" cy="110" r={r} fill="none" stroke="#fff" strokeOpacity="0.14" strokeWidth="1.2" />
-      ))}
-      <circle cx="96" cy="110" r="10" fill={p.mid} />
-      <circle cx="96" cy="110" r="2.5" fill={p.deep} />
-      <path d="M86 92 A22 22 0 0 1 112 96" stroke="#fff" strokeOpacity="0.35" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <path d="M126 74 V100" stroke={p.light} strokeWidth="3" strokeLinecap="round" />
-      <path d="M126 74 Q136 76 138 86" stroke={p.light} strokeWidth="3" fill="none" strokeLinecap="round" />
-      <ellipse cx="121" cy="101" rx="6" ry="4.5" fill={p.light} transform="rotate(-20 121 101)" />
+      <path
+        d="M76 92 C66 92 60 102 60 116 C60 130 66 138 74 138 C81 138 85 130 90 124 L110 124 C115 130 119 138 126 138 C134 138 140 130 140 116 C140 102 134 92 124 92 Z"
+        fill="#27272a"
+        stroke={p.deep}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M76 104 V120 M68 112 H84" stroke={p.light} strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="124" cy="106" r="4.5" fill="#ef4444" />
+      <circle cx="132" cy="114" r="4.5" fill={p.mid} />
+      <circle cx="116" cy="114" r="4.5" fill="#22c55e" />
+      <circle cx="124" cy="122" r="4.5" fill="#3b82f6" />
+      <path d="M94 101 H106" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round" />
     </g>
   );
 }
@@ -625,13 +578,10 @@ const ICON_SCALE: Record<MediaType | "overall", number> = {
   overall: 1.3,
   anime: 1,
   manga: 1.05,
-  manhwa: 1,
   movie: 1.05,
   tv: 1.15,
   book: 1,
-  comic: 1.05,
-  vn: 1,
-  music: 1,
+  game: 1.05,
 };
 
 // The icon shows what the rank is for; the frame shows how high it is.
@@ -639,13 +589,10 @@ const ICONS: Record<MediaType | "overall", (props: { p: Palette }) => React.Reac
   overall: Trophy,
   anime: Katanas,
   manga: Manga,
-  manhwa: Webtoon,
   movie: Clapper,
   tv: Television,
   book: Books,
-  comic: ComicBurst,
-  vn: VisualNovel,
-  music: Vinyl,
+  game: Gamepad,
 };
 
 // ---------- the emblem ----------

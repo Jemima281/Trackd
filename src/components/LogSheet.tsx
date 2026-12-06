@@ -65,12 +65,12 @@ export default function LogSheet({
   // Movies and TV don't include their length in search results, and ongoing
   // series have no official total, so look those up when the sheet opens.
   const [length, setLength] = useState<
-    Pick<MediaResult, "totalUnits" | "unitMinutes"> & { maxUnits?: number; ongoing?: boolean }
+    Pick<MediaResult, "totalUnits" | "unitMinutes"> & { maxUnits?: number; ongoing?: boolean; year?: number | null; genres?: string[] }
   >({ totalUnits: media.totalUnits, unitMinutes: media.unitMinutes });
   // Manga keep getting new chapters, so a saved chapter count can be out of
   // date: check again every time (the server caches it for a day).
   const [checkedComic, setCheckedComic] = useState(false);
-  const isComic = media.key.startsWith("anilist:") && (media.type === "manga" || media.type === "manhwa");
+  const isComic = media.key.startsWith("anilist:") && media.type === "manga";
   const needsLength =
     length.unitMinutes === undefined ||
     (isComic && !checkedComic) ||
@@ -136,7 +136,14 @@ export default function LogSheet({
     try {
       const saved = await saveEntry(
         user.id,
-        { ...media, totalUnits: total, unitMinutes: length.unitMinutes ?? null },
+        {
+          ...media,
+          // Some lookups know more than the search did (Steam: year, genres).
+          year: media.year ?? length.year ?? null,
+          genres: media.genres?.length ? media.genres : (length.genres ?? []),
+          totalUnits: total,
+          unitMinutes: length.unitMinutes ?? null,
+        },
         status,
         rating,
         shownProgress,
@@ -238,7 +245,7 @@ export default function LogSheet({
             {!isMovie && (
               <label className="flex items-center justify-between gap-3 text-sm font-medium text-white/70">
                 <span className="flex items-center gap-2">
-                  <span className="first-letter:uppercase">{percent ? "Read" : `${UNIT_NAMES[media.type]} done`}</span>
+                  <span className="first-letter:uppercase">{percent ? "Read" : media.type === "game" ? "Hours played" : `${UNIT_NAMES[media.type]} done`}</span>
                   {media.type === "book" && total && (
                     <button
                       type="button"
@@ -271,9 +278,14 @@ export default function LogSheet({
             )}
             {!isMovie && !needsLength && !total && (
               <p className="-mt-3 text-xs text-white/40">
-                Still running, so there&apos;s no official count. Enter how many{" "}
-                {UNIT_NAMES[media.type]} you&apos;ve {CATEGORY[media.type].did}{" "}
-                (up to {limit.toLocaleString()}).
+                {media.type === "game" ? (
+                  <>Enter roughly how many hours you&apos;ve played (your platform usually shows it).</>
+                ) : (
+                  <>
+                    Still running, so there&apos;s no official count. Enter how many{" "}
+                    {UNIT_NAMES[media.type]} you&apos;ve {CATEGORY[media.type].did} (up to {limit.toLocaleString()}).
+                  </>
+                )}
               </p>
             )}
 

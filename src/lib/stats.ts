@@ -29,7 +29,15 @@ export type LeaderboardRow = {
   display_name: string | null;
   avatar_url: string | null;
   xp: number;
+  place?: number; // global board: the real position, ties share a place
 };
+
+// Everyone on Shuin: the top 100, plus your own place if you're further down.
+export async function getGlobalLeaderboard(period: Period, category: MediaType | null, genre: string | null = null) {
+  const { data, error } = await createClient().rpc("global_leaderboard", { period, category, genre, max_rows: 100 });
+  if (error) throw error;
+  return (data as LeaderboardRow[]).map((r) => ({ ...r, xp: Number(r.xp), place: Number(r.place) }));
+}
 
 // You and your accepted friends, highest XP first.
 // Genre rankings are always all-time (the XP history doesn't record genres).

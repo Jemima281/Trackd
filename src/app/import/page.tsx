@@ -44,28 +44,37 @@ const SOURCES: {
   {
     id: "letterboxd-user",
     name: "Letterboxd",
-    covers: "Recent films",
+    covers: "Your last 50 films",
     input: "username",
     steps: (
       <>
-        Just enter your Letterboxd username. This brings in your most recent diary entries (about
-        the last 50 films) with your ratings. For your whole history, use{" "}
-        <b>Letterboxd (full export)</b>.
+        Enter your Letterboxd username for a quick start: Letterboxd only shares your{" "}
+        <b>50 most recent</b> diary entries publicly. For <b>every</b> film you&apos;ve logged, use{" "}
+        <b>Letterboxd (all films)</b>, which takes about a minute.
       </>
     ),
   },
   {
     id: "letterboxd",
-    name: "Letterboxd (full export)",
-    covers: "All your films",
+    name: "Letterboxd (all films)",
+    covers: "Your whole history",
     input: "file",
     accept: ".zip,.csv",
     steps: (
       <>
-        Letterboxd&apos;s export is only on the desktop site. On your phone, open{" "}
-        <b>letterboxd.com</b> in Safari and tap <b>aA → Request Desktop Website</b> (Chrome:{" "}
-        <b>⋮ → Desktop site</b>). Log in, go to <b>Settings → Data → Export your data</b>, then
-        upload the .zip here. On a computer, just go to Settings → Data.
+        Letterboxd&apos;s full export is on their website, not the app:
+        <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5">
+          <li>
+            Open <b>letterboxd.com</b> in Safari and log in.
+          </li>
+          <li>
+            Tap <b>aA</b> in the address bar → <b>Request Desktop Website</b> (Chrome: <b>⋮ → Desktop site</b>).
+          </li>
+          <li>
+            Go to <b>Settings → Data → Export your data</b>. A .zip downloads to your Files.
+          </li>
+          <li>Come back here and upload that .zip.</li>
+        </ol>
       </>
     ),
   },
@@ -190,7 +199,7 @@ export default function ImportPage() {
           </div>
 
           <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <p className="text-sm text-white/70">{info.steps}</p>
+            <div className="text-sm text-white/70">{info.steps}</div>
             {info.input === "username" ? (
               <input
                 value={username}

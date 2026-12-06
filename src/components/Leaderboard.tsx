@@ -6,7 +6,7 @@ import Avatar from "@/components/Avatar";
 import { describeError } from "@/components/LoadError";
 import Pager, { paginate } from "@/components/Pager";
 import RankBadge from "@/components/RankBadge";
-import { CATEGORIES, type MediaType } from "@/lib/categories";
+import { CATEGORIES, CATEGORY, type MediaType } from "@/lib/categories";
 import { COMMON_GENRES } from "@/lib/genres";
 import { shownName } from "@/lib/profile";
 import { CATEGORY_SCALE, rankFor } from "@/lib/ranks";
@@ -73,8 +73,10 @@ export default function Leaderboard({
   meId,
   rowAction,
   empty,
+  heading,
 }: {
   title?: string;
+  heading?: React.ReactNode; // replaces the title, e.g. a Friends/Everyone switch
   load: (period: Period, category: MediaType | null, genre: string | null) => Promise<LeaderboardRow[]>;
   reloadKey?: unknown;
   meId: string;
@@ -112,7 +114,7 @@ export default function Leaderboard({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="min-w-0 text-xl font-black leading-tight">{title}</h2>
+        {heading ?? <h2 className="min-w-0 text-xl font-black leading-tight">{title}</h2>}
         <div className="flex shrink-0 gap-1 rounded-full border border-white/10 p-1">
           {(["week", "all"] as const).map((p) => (
             <button
@@ -178,19 +180,36 @@ export default function Leaderboard({
           Couldn&apos;t load the leaderboard: {error}
         </p>
       ) : !rows ? (
-        <p className="py-8 text-center text-white/50">Loading…</p>
+        <div className="flex flex-col gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton h-16 rounded-2xl" />
+          ))}
+        </div>
       ) : (
-        pageItems.map((row, i) => (
+        <>
+        {(() => {
+          // On the global board, say where you stand without paging to it.
+          const me = rows.find((r) => r.user_id === meId);
+          return me?.place ? (
+            <p className="animate-rise rounded-2xl border border-amber-400/30 bg-amber-400/[0.07] px-4 py-3 text-sm">
+              You&apos;re <b className="text-amber-400">#{me.place.toLocaleString()}</b> on Shuin
+              {category ? ` for ${CATEGORY[category].label}` : ""}
+              {genre ? ` in ${genre}` : ""} {period === "week" && !genre ? "this week" : ""}
+            </p>
+          ) : null;
+        })()}
+        {pageItems.map((row, i) => (
           <Row
             key={row.user_id}
-            place={(current - 1) * PAGE_SIZE + i + 1}
+            place={row.place ?? (current - 1) * PAGE_SIZE + i + 1}
             row={row}
             isMe={row.user_id === meId}
             scale={scale}
             category={category}
             action={rowAction?.(row)}
           />
-        ))
+        ))}
+        </>
       )}
       <Pager page={current} pageCount={pageCount} onChange={setPage} />
       {empty}

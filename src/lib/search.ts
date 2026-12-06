@@ -4,6 +4,7 @@
 import { aniListQuery, aniListToMedia, MEDIA_FIELDS, type AniListMedia } from "@/lib/anilist";
 import { searchBooks } from "@/lib/books";
 import { searchVNs } from "@/lib/vn";
+import { searchWikidataGames } from "@/lib/wikidataGames";
 
 import type { MediaType } from "@/lib/categories";
 export { MEDIA_TYPES, type MediaType } from "@/lib/categories";
@@ -36,17 +37,12 @@ query ($search: String, $type: MediaType${withCountry ? ", $country: CountryCode
 }`;
 }
 
-// Anime, manga and manhwa all come from AniList. Manhwa are Korean comics,
-// which AniList files under manga, so the Manhwa tab asks for Korean titles
-// only. The Manga tab gets everything; Korean results come back typed as
-// manhwa so the page can point to the Manhwa tab.
-async function searchAniList(query: string, type: "anime" | "manga" | "manhwa") {
-  const kind = type === "anime" ? "anime" : "manga";
+// Anime and manga (with manhwa and manhua) come from AniList.
+async function searchAniList(query: string, kind: "anime" | "manga") {
   const variables: Record<string, string> = { search: query, type: kind === "anime" ? "ANIME" : "MANGA" };
-  if (type === "manhwa") variables.country = "KR";
   // A search can't wait a minute for the rate limit; fail fast and let the page retry.
   const data = await aniListQuery<{ Page: { media: AniListMedia[] } }>(
-    searchQuery(type === "manhwa"),
+    searchQuery(false),
     variables,
     { attempts: 2, maxWaitSeconds: 5 },
   );
@@ -61,30 +57,41 @@ async function searchMoviesAndTv(query: string, type: "movie" | "tv") {
   return json.results;
 }
 
-// Albums go through our own /api/music route; see src/lib/music.ts.
-async function searchMusic(query: string) {
-  const res = await fetch(`/api/music?q=${encodeURIComponent(query)}`);
-  if (!res.ok) throw new Error(`Music search returned ${res.status}`);
-  const json: { results: MediaResult[] } = await res.json();
-  return json.results;
+// Games: video games from Steam (through /api/games) and Wikidata, and visual
+// novels straight from VNDB, merged. A VN that's also on Steam shows once, as the VN
+// (VNDB knows how long it takes).
+async function searchGames(query: string) {
+  const [steam, wiki, vns] = await Promise.all([
+    fetch(`/api/games?q=${encodeURIComponent(query)}`)
+      .then((r) => (r.ok ? r.json() : { results: [] }))
+      .then((j: { results: MediaResult[] }) => j.results)
+      .catch(() => [] as MediaResult[]),
+    searchWikidataGames(query).catch(() => [] as MediaResult[]),
+    searchVNs(query).catch(() => [] as MediaResult[]),
+  ]);
+  const simplify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
+  // Steam first (it has covers); Wikidata fills in what Steam doesn't sell.
+  const onSteam = new Set(steam.map((g) => simplify(g.title)));
+  const games = [...steam, ...wiki.filter((g) => !onSteam.has(simplify(g.title)))];
+  const vnTitles = new Set(vns.map((v) => simplify(v.title)));
+  const merged = [...games.filter((g) => !vnTitles.has(simplify(g.title))), ...vns];
+  // An exact title match goes first ("minecraft" → Minecraft before Minecraft
+  // Dungeons); otherwise each source's own relevance order is kept.
+  const q = simplify(query);
+  return merged.sort((a, b) => Number(simplify(b.title) === q) - Number(simplify(a.title) === q)).slice(0, 24);
 }
 
 export async function searchMedia(type: MediaType, query: string): Promise<MediaResult[]> {
   switch (type) {
     case "anime":
     case "manga":
-    case "manhwa":
       return searchAniList(query, type);
     case "movie":
     case "tv":
       return searchMoviesAndTv(query, type);
     case "book":
       return searchBooks(query);
-    case "comic":
-      return searchBooks(query, "comic");
-    case "vn":
-      return searchVNs(query);
-    case "music":
-      return searchMusic(query);
+    case "game":
+      return searchGames(query);
   }
 }

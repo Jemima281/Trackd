@@ -57,11 +57,13 @@ function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-// AniList files manhwa (Korean comics) under MANGA; we give them their own category.
-export function aniListType(m: AniListMedia, kind: "anime" | "manga") {
-  if (kind === "anime") return "anime" as const;
-  return m.countryOfOrigin === "KR" ? ("manhwa" as const) : ("manga" as const);
+// Manga, manhwa (Korean) and manhua (Chinese) share the Manga category; the
+// details line says which one it is.
+export function aniListType(_m: AniListMedia, kind: "anime" | "manga") {
+  return kind === "anime" ? ("anime" as const) : ("manga" as const);
 }
+
+const COMIC_ORIGIN: Record<string, string> = { KR: "Manhwa", CN: "Manhua", TW: "Manhua" };
 
 export function aniListToMedia(m: AniListMedia, kind: "anime" | "manga"): MediaResult {
   const type = aniListType(m, kind);
@@ -73,7 +75,9 @@ export function aniListToMedia(m: AniListMedia, kind: "anime" | "manga"): MediaR
       : m.chapters
         ? plural(m.chapters, "chapter")
         : m.volumes && plural(m.volumes, "volume");
-  const details = [m.format && FORMAT_LABELS[m.format], count].filter(Boolean).join(" · ");
+  const format =
+    kind === "manga" && m.format === "MANGA" && m.countryOfOrigin ? (COMIC_ORIGIN[m.countryOfOrigin] ?? "Manga") : m.format && FORMAT_LABELS[m.format];
+  const details = [format, count].filter(Boolean).join(" · ");
   // Ongoing anime have no final episode count; use the episodes aired so far.
   const totalUnits =
     kind === "anime"
@@ -91,7 +95,7 @@ export function aniListToMedia(m: AniListMedia, kind: "anime" | "manga"): MediaR
     unitMinutes:
       type === "anime"
         ? (m.duration ?? 24)
-        : type === "manhwa"
+        : m.countryOfOrigin === "KR"
           ? MANHWA_MINUTES_PER_CHAPTER
           : MANGA_MINUTES_PER_CHAPTER,
     genres: normalizeGenres(m.genres),

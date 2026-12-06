@@ -1,5 +1,6 @@
 "use client";
 
+import SearchField from "@/components/SearchField";
 import { useMemo, useRef, useState } from "react";
 import MediaCard from "@/components/MediaCard";
 import Pager, { paginate } from "@/components/Pager";
@@ -121,10 +122,9 @@ export default function DexBrowser({
     <div ref={topRef} className="flex scroll-mt-20 flex-col gap-6">
       {entries.length > 0 && (
         <div className="flex flex-col gap-2">
-          <input
-            type="search"
+          <SearchField
             value={query}
-            onChange={(e) => filter(setQuery)(e.target.value)}
+            onValue={(v) => filter(setQuery)(v)}
             placeholder="Search your Dex…"
             className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 outline-none transition focus:border-amber-400"
           />

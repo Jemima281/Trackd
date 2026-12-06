@@ -4,7 +4,7 @@
 
 import { MANGA_MINUTES_PER_CHAPTER, MANHWA_MINUTES_PER_CHAPTER } from "@/lib/anilist";
 import { minutesPerPage, MINUTES_PER_PAGE } from "@/lib/books";
-import { albumLength } from "@/lib/music";
+import { steamDetails } from "@/lib/games";
 import { capFromStartYear, MAX_UNKNOWN_UNITS } from "@/lib/xp";
 
 export type Length = {
@@ -15,6 +15,9 @@ export type Length = {
   maxUnits?: number;
   // Still coming out: the total is "so far", so progress may go past it.
   ongoing?: boolean;
+  // Extra facts some lookups find (Steam: release year and genres).
+  year?: number | null;
+  genres?: string[];
 };
 
 // Lower-case letters and digits only, so "Solo Leveling!" matches "solo leveling".
@@ -113,9 +116,13 @@ async function bookLength(id: string): Promise<Length> {
 export async function lookUpLength(key: string): Promise<Length> {
   const [source, id] = key.split(":");
   if (source === "ol" && /^OL\d+W$/.test(id ?? "")) return bookLength(id);
-  if ((source === "deezer" || source === "itunes") && /^\d+$/.test(id ?? "")) return albumLength(source, id);
+  // Games are counted in hours played: no fixed total.
+  if (source === "steam" && /^\d+$/.test(id ?? "")) {
+    return { totalUnits: null, unitMinutes: 60, maxUnits: 3000, ...(await steamDetails(id).catch(() => ({}))) };
+  }
+  if (source === "wikidata" && /^Q\d+$/.test(id ?? "")) return { totalUnits: null, unitMinutes: 60, maxUnits: 3000 };
   // VN lengths come with the search result; nothing more to look up.
-  if (source === "vndb" && /^v\d+$/.test(id ?? "")) return { totalUnits: null, unitMinutes: 60, maxUnits: 200 };
+  if (source === "vndb" && /^v\d+$/.test(id ?? "")) return { totalUnits: null, unitMinutes: 60, maxUnits: 500 };
   if (!id || !/^\d+$/.test(id)) throw new Error(`Bad key: ${key}`);
 
   switch (source) {

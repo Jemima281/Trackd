@@ -27,7 +27,7 @@ function Landing() {
         </Link>
       </section>
 
-      <section className="grid grid-cols-3 gap-3 md:grid-cols-9">
+      <section className="grid grid-cols-3 gap-3 sm:grid-cols-6">
         {CATEGORIES.map((c) => (
           <div
             key={c.type}

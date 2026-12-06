@@ -132,27 +132,16 @@ function genresFrom(subjects: string[] = []) {
   return out;
 }
 
-// Comics and graphic novels (not manga, which has its own category).
-const COMIC_SUBJECT = /comic|graphic novel|superhero/i;
-const MANGA_SUBJECT = /manga|manhwa|webtoon|manhua/i;
-export function isComic(d: { subject?: string[] }) {
-  const subjects = d.subject ?? [];
-  if (subjects.some((s) => MANGA_SUBJECT.test(s))) return false;
-  const hits = subjects.filter((s) => COMIC_SUBJECT.test(s)).length;
-  // A share, not a count: The Hobbit has a few comic tags from its adaptation.
-  return subjects.length > 0 && hits / subjects.length >= 0.12;
-}
-
-export function fromOpenLibrary(docs: OpenLibraryDoc[], kind: "book" | "comic" = "book"): MediaResult[] {
+export function fromOpenLibrary(docs: OpenLibraryDoc[]): MediaResult[] {
   return docs
     .filter((d) => d.key?.startsWith("/works/") && d.title)
     .map((d) => {
       // Medians over ~3000 pages are omnibus editions skewing the count.
       const pages = d.number_of_pages_median && d.number_of_pages_median <= 3000 ? d.number_of_pages_median : null;
-      const minutes = kind === "comic" ? COMIC_MINUTES_PER_PAGE : minutesPerPage(d.subject, pages);
+      const minutes = minutesPerPage(d.subject, pages);
       return {
         key: `ol:${d.key.replace("/works/", "")}`,
-        type: kind,
+        type: "book" as const,
         title: d.title.replace(/\s+/g, " ").trim(),
         subtitle: d.author_name?.slice(0, 2).join(", ") ?? null,
         year: d.first_publish_year ?? null,
@@ -254,7 +243,7 @@ function appleCover(d: OpenLibraryDoc, apple: AppleBook[]) {
   return found?.artworkUrl100?.replace(/\/\d+x\d+bb\./, "/600x600bb.") ?? null;
 }
 
-export async function searchBooks(query: string, kind: "book" | "comic" = "book") {
+export async function searchBooks(query: string) {
   const lang = (typeof navigator !== "undefined" && navigator.language?.slice(0, 2).toLowerCase()) || "en";
   const params = new URLSearchParams({
     q: query,
@@ -271,22 +260,13 @@ export async function searchBooks(query: string, kind: "book" | "comic" = "book"
   if (!res.ok) throw new Error(`Open Library returned ${res.status}`);
   const [json, apple] = await Promise.all([res.json(), applePending]);
   const docs = ((json.docs ?? []) as OpenLibraryDoc[]).map((d) => inReaderLanguage(d, LANGUAGES[lang]));
-  // Comics live in their own category, so each tab only shows its own kind.
-  const ofKind = docs
-    .filter((d) => (kind === "comic" ? isComic(d) : !isComic(d)))
-    // Comics are often filed as "Batman" + subtitle "The Killing Joke".
-    .map((d) =>
-      kind === "comic" && d.subtitle && d.title.length < 30 && !d.title.toLowerCase().includes(d.subtitle.toLowerCase())
-        ? { ...d, title: `${d.title}: ${d.subtitle}` }
-        : d,
-    );
-  const kept = cleanResults(ofKind, query, lang).slice(0, 24);
+  const kept = cleanResults(docs, query, lang).slice(0, 24);
   const names = await authorNamesIn(lang, kept);
   const withNames = kept.map((d) => {
     const name = d.author_key?.[0] && names.get(d.author_key[0]);
     return name ? { ...d, author_name: [name, ...(d.author_name ?? []).slice(1)] } : d;
   });
-  return fromOpenLibrary(withNames, kind).map((book, i) => {
+  return fromOpenLibrary(withNames).map((book, i) => {
     const cover = appleCover(withNames[i], apple);
     return cover ? { ...book, cover } : book;
   });
