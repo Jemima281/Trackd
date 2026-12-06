@@ -12,15 +12,23 @@ export const igdbConfigured = () => Boolean(CLIENT_ID && CLIENT_SECRET);
 
 // Twitch app tokens last about two months; keep one per server instance.
 let token: { value: string; expires: number } | null = null;
+let pending: Promise<string> | null = null; // one token request at a time
 
 async function accessToken() {
   if (token && token.expires > Date.now() + 60_000) return token.value;
-  const params = new URLSearchParams({ client_id: CLIENT_ID!, client_secret: CLIENT_SECRET!, grant_type: "client_credentials" });
-  const res = await fetch(`https://id.twitch.tv/oauth2/token?${params}`, { method: "POST" });
-  if (!res.ok) throw new Error(`Twitch token request returned ${res.status}`);
-  const json = await res.json();
-  token = { value: json.access_token, expires: Date.now() + json.expires_in * 1000 };
-  return token.value;
+  pending ??= (async () => {
+    try {
+      const params = new URLSearchParams({ client_id: CLIENT_ID!, client_secret: CLIENT_SECRET!, grant_type: "client_credentials" });
+      const res = await fetch(`https://id.twitch.tv/oauth2/token?${params}`, { method: "POST" });
+      if (!res.ok) throw new Error(`Twitch token request returned ${res.status}`);
+      const json = await res.json();
+      token = { value: json.access_token, expires: Date.now() + json.expires_in * 1000 };
+      return token.value;
+    } finally {
+      pending = null;
+    }
+  })();
+  return pending;
 }
 
 async function igdb<T>(endpoint: string, query: string, retry = true): Promise<T> {
@@ -62,23 +70,55 @@ const clean = (q: string) => q.replace(/["\;]/g, " ").trim().slice(0, 80);
 
 const FIELDS = "name,first_release_date,cover.image_id,genres.name,platforms.abbreviation,platforms.name,total_rating_count";
 
+const simplify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+// IGDB's text search ranks fan games and bootlegs as highly as the real
+// thing, so results are re-ranked: exact title first, then by how many
+// people have rated the game on IGDB.
+function rank(games: IgdbGame[], query: string) {
+  const q = simplify(query);
+  const score = (g: IgdbGame) => {
+    const name = simplify(g.name);
+    return (name === q ? 15 : 0) + (name.startsWith(q) ? 4 : 0) + Math.log10(1 + (g.total_rating_count ?? 0)) * 12;
+  };
+  return [...games].sort((a, b) => score(b) - score(a));
+}
+
+async function findGames(query: string, typeField: "game_type" | "category") {
+  const q = clean(query);
+  // Two lookups: IGDB's fuzzy search, and titles containing the words sorted
+  // by popularity (so "pokemon" finds the main games, not just fan ones).
+  const [searched, popular] = await Promise.all([
+    igdb<IgdbGame[]>("games", `search "${q}"; fields ${FIELDS},${typeField}; where version_parent = null; limit 40;`),
+    igdb<IgdbGame[]>("games", `fields ${FIELDS},${typeField}; where name ~ *"${q}"* & version_parent = null & total_rating_count > 0; sort total_rating_count desc; limit 20;`).catch(
+      () => [] as IgdbGame[],
+    ),
+  ]);
+  const seen = new Set<number>();
+  return [...searched, ...popular].filter((g) => !seen.has(g.id) && seen.add(g.id));
+}
+
 export async function searchIgdb(query: string): Promise<MediaResult[]> {
   let games: IgdbGame[];
   try {
-    games = await igdb<IgdbGame[]>("games", `search "${clean(query)}"; fields ${FIELDS},game_type; where version_parent = null; limit 40;`);
+    games = await findGames(query, "game_type");
   } catch {
     // Accounts on IGDB's older schema call it "category".
-    games = await igdb<IgdbGame[]>("games", `search "${clean(query)}"; fields ${FIELDS},category; where version_parent = null; limit 40;`);
+    games = await findGames(query, "category");
   }
-  games = games.filter((g) => KEEP_TYPES.has(typeOf(g)));
+  games = rank(games.filter((g) => KEEP_TYPES.has(typeOf(g))), query);
   if (!games.length) return [];
 
   const ttb = await igdb<TimeToBeat[]>(
     "game_time_to_beats",
-    `fields game_id,hastily,normally,completely; where game_id = (${games.map((g) => g.id).join(",")}); limit 50;`,
+    `fields game_id,hastily,normally,completely; where game_id = (${games.slice(0, 24).map((g) => g.id).join(",")}); limit 50;`,
   ).catch(() => [] as TimeToBeat[]);
   const hoursFor = new Map(
-    ttb.map((t) => [t.game_id, Math.max(1, Math.round((t.normally ?? t.hastily ?? t.completely ?? 0) / 3600))] as const).filter(([, h]) => h > 0),
+    ttb
+      // Sandbox games ("Minecraft: ~420h") have no real end; 150h still
+      // covers the longest RPGs.
+      .map((t) => [t.game_id, Math.min(150, Math.round((t.normally ?? t.hastily ?? t.completely ?? 0) / 3600))] as const)
+      .filter(([, h]) => h > 0),
   );
 
   return games.slice(0, 24).map((g) => {
