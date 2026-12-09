@@ -1,5 +1,6 @@
 "use client";
 
+import Cover from "@/components/Cover";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
@@ -46,15 +47,7 @@ function FeedRow({ item, index }: { item: FeedItem; index: number }) {
           <span>{timeAgo(item.created_at)}</span>
         </p>
       </div>
-      {item.cover && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={item.cover}
-          alt=""
-          loading="lazy"
-          className="aspect-[2/3] w-12 shrink-0 rounded-md object-cover"
-        />
-      )}
+      <Cover src={item.cover} className="aspect-[2/3] w-12 shrink-0 rounded-md object-cover" />
     </div>
   );
 }

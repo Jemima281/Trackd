@@ -1,5 +1,6 @@
 "use client";
 
+import Cover from "@/components/Cover";
 import Link from "next/link";
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
@@ -326,10 +327,7 @@ export default function Discussion({ params }: { params: Promise<{ key: string }
   return (
     <div className="flex flex-col gap-5 py-6">
       <header className="animate-rise flex gap-4">
-        {media?.cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={media.cover} alt="" className="aspect-[2/3] w-24 shrink-0 rounded-xl object-cover shadow-lg shadow-black/50" />
-        )}
+        <Cover src={media?.cover} lazy={false} className="aspect-[2/3] w-24 shrink-0 rounded-xl object-cover shadow-lg shadow-black/50" />
         <div className="flex min-w-0 flex-col gap-1">
           {media && <p className="text-xs font-bold uppercase tracking-wide text-white/40">{categoryLabel(media)}</p>}
           <h1 className="text-2xl font-black leading-tight">{title}</h1>

@@ -1,5 +1,6 @@
 "use client";
 
+import Cover from "@/components/Cover";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
@@ -203,14 +204,7 @@ export default function LogSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex gap-4">
-          {media.cover && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={media.cover}
-              alt=""
-              className="aspect-[2/3] w-20 shrink-0 rounded-lg object-cover"
-            />
-          )}
+          <Cover src={media.cover} lazy={false} className="aspect-[2/3] w-20 shrink-0 rounded-lg object-cover" />
           <div className="flex min-w-0 flex-col">
             <h2 className="text-xl font-black leading-tight">{media.title}</h2>
             {media.subtitle && <p className="text-sm text-white/60">{media.subtitle}</p>}

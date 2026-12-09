@@ -53,7 +53,7 @@ export function isAnime(item: TmdbBase) {
   return item.original_language === "ja" && genreIds(item).includes(ANIMATION);
 }
 
-const POSTER_BASE = "https://image.tmdb.org/t/p/w342";
+const POSTER_BASE = "https://image.tmdb.org/t/p/w500"; // w342 looks soft on phone screens
 
 function year(date?: string) {
   return date ? Number(date.slice(0, 4)) || null : null;

@@ -18,7 +18,7 @@ export const MEDIA_FIELDS = `
   chapters
   volumes
   title { romaji english }
-  coverImage { large }
+  coverImage { large extraLarge }
   startDate { year }
   countryOfOrigin
   genres
@@ -34,7 +34,7 @@ export type AniListMedia = {
   chapters: number | null;
   volumes: number | null;
   title: { romaji: string | null; english: string | null };
-  coverImage: { large: string | null } | null;
+  coverImage: { large: string | null; extraLarge?: string | null } | null;
   startDate: { year: number | null } | null;
   countryOfOrigin?: string | null;
   genres?: string[] | null;
@@ -89,7 +89,8 @@ export function aniListToMedia(m: AniListMedia, kind: "anime" | "manga"): MediaR
     title,
     subtitle: alt,
     year: m.startDate?.year ?? null,
-    cover: m.coverImage?.large ?? null,
+    // "extraLarge" is 460px wide; "large" (230px) looks soft on phone screens.
+    cover: m.coverImage?.extraLarge ?? m.coverImage?.large ?? null,
     details: details || null,
     totalUnits: totalUnits || null,
     unitMinutes:
