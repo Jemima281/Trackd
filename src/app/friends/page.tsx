@@ -7,6 +7,7 @@ import { useAuth, type Profile } from "@/components/AuthProvider";
 import Avatar from "@/components/Avatar";
 import LoadError, { describeError } from "@/components/LoadError";
 import GroupsStrip from "@/components/GroupsStrip";
+import InviteCard from "@/components/InviteCard";
 import Leaderboard from "@/components/Leaderboard";
 import {
   acceptRequest,
@@ -146,6 +147,8 @@ export default function FriendsPage() {
     <div className="flex flex-col gap-8 py-8">
       <h1 className="text-4xl font-black">Friends</h1>
 
+      <InviteCard />
+
       <section className="flex flex-col gap-3">
         <SearchField
           value={query}
@@ -251,7 +254,7 @@ export default function FriendsPage() {
           board === "friends" &&
           friends.length === 0 && (
             <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-white/50">
-              It&apos;s lonely up here. Search for someone&apos;s @username above to add them.
+              It&apos;s lonely up here. Share your invite link or search for someone&apos;s @username above.
             </p>
           )
         }

@@ -17,6 +17,7 @@ import RatingPicker from "@/components/RatingPicker";
 import ProgressPicker from "@/components/ProgressPicker";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import { showXp } from "@/components/XpToast";
+import ShareMediaButton, { ShareMediaDialog } from "@/components/ShareMediaCard";
 import { CATEGORY } from "@/lib/categories";
 import type { MediaResult } from "@/lib/search";
 import { MAX_UNKNOWN_UNITS, UNIT_NAMES, xpFor } from "@/lib/xp";
@@ -41,6 +42,9 @@ export default function LogSheet({
   const [rating, setRating] = useState<number | null>(entry?.rating ?? null);
   const [progress, setProgress] = useState<number>(entry?.progress ?? 0);
   const [busy, setBusy] = useState(false);
+  // Just finished: celebrate and offer the share card instead of closing.
+  const [finished, setFinished] = useState<Entry | null>(null);
+  const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isMovie = media.type === "movie";
@@ -169,7 +173,10 @@ export default function LogSheet({
       );
       onSaved(saved);
       showXp(saved.xp - (entry?.xp ?? 0), media.title);
-      close();
+      if (saved.status === "completed" && entry?.status !== "completed") {
+        setFinished(saved);
+        setBusy(false);
+      } else close();
     } catch {
       setError("Couldn't save. Try again in a moment.");
       setBusy(false);
@@ -221,10 +228,42 @@ export default function LogSheet({
             >
               💬 Discussion{posts ? <span className="text-amber-400">{posts}</span> : null}
             </Link>
+            {entry && user && !finished && (
+              <ShareMediaButton
+                entry={entry}
+                className="mt-1.5 inline-flex items-center gap-1.5 self-start rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-white/75 hover:border-amber-400/60 hover:text-white"
+              >
+                📸 Share card
+              </ShareMediaButton>
+            )}
           </div>
         </div>
 
-        {!user ? (
+        {finished ? (
+          <div className="flex flex-col items-center gap-4 py-2 text-center">
+            <div className="animate-pop text-6xl">🎉</div>
+            <div className="flex animate-rise flex-col gap-1">
+              <p className="text-2xl font-black">{CATEGORY[media.type].did === "played" ? "Beaten!" : "Completed!"}</p>
+              <p className="text-white/60">
+                <span className="font-black text-amber-400">
+                  +<AnimatedNumber value={finished.xp - (entry?.xp ?? 0)} /> XP
+                </span>{" "}
+                added to your rank
+              </p>
+            </div>
+            <button
+              onClick={() => setSharing(true)}
+              className="w-full animate-rise rounded-full bg-amber-400 py-3 font-bold text-black hover:bg-amber-300"
+              style={{ animationDelay: "80ms" }}
+            >
+              📸 Share card
+            </button>
+            <button onClick={close} className="py-1 text-sm text-white/50 hover:text-white">
+              Done
+            </button>
+            {sharing && <ShareMediaDialog entry={finished} onClose={() => setSharing(false)} />}
+          </div>
+        ) : !user ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <p className="text-white/70">Log in to add this to your Dex.</p>
             <Link

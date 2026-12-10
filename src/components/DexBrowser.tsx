@@ -3,6 +3,7 @@
 import SearchField from "@/components/SearchField";
 import { useMemo, useRef, useState } from "react";
 import MediaCard from "@/components/MediaCard";
+import OptionSheet, { SortIcon, StarIcon, TagIcon } from "@/components/OptionSheet";
 import Pager, { paginate } from "@/components/Pager";
 import { genreCounts } from "@/lib/genres";
 import { entryToMedia, statusLabel, STATUSES, type Entry, type Status } from "@/lib/entries";
@@ -60,9 +61,6 @@ const RATING_FILTERS = [
 
 const PAGE_SIZE = 24;
 
-const selectClass =
-  "min-w-0 flex-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-amber-400 [&>option]:bg-[#15151c]";
-
 // A Dex grid with search, filters and sorting. Used for your own Dex (where
 // tapping an item edits it) and other people's (read-only).
 export default function DexBrowser({
@@ -113,7 +111,7 @@ export default function DexBrowser({
   const shown = ofType
     .filter((e) => status === "all" || e.status === status)
     .sort(SORTS[sort].compare);
-  const filtering = query.trim() !== "" || ratingFilter !== "any" || genre !== "";
+  const filtering = query.trim() !== "" || ratingFilter !== "any" || genre !== "" || status !== "all";
   const { pageItems, pageCount, current } = paginate(shown, page, PAGE_SIZE);
   // "Watching" only makes sense as a filter label when one type is picked.
   const labelType: MediaType = type === "all" ? "anime" : type;
@@ -128,47 +126,6 @@ export default function DexBrowser({
             placeholder="Search your Dex…"
             className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 outline-none transition focus:border-amber-400"
           />
-          <div className="flex gap-2">
-            <select
-              aria-label="Sort"
-              value={sort}
-              onChange={(e) => filter(setSort)(e.target.value as SortKey)}
-              className={selectClass}
-            >
-              {Object.entries(SORTS).map(([key, s]) => (
-                <option key={key} value={key}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Rating"
-              value={ratingFilter}
-              onChange={(e) => filter(setRatingFilter)(e.target.value as typeof ratingFilter)}
-              className={selectClass}
-            >
-              {RATING_FILTERS.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {genres.length > 0 && (
-            <select
-              aria-label="Genre"
-              value={genre}
-              onChange={(e) => filter(setGenre)(e.target.value)}
-              className={selectClass}
-            >
-              <option value="">All genres</option>
-              {genres.map((g) => (
-                <option key={g.genre} value={g.genre}>
-                  {g.genre} ({g.count})
-                </option>
-              ))}
-            </select>
-          )}
         </div>
       )}
 
@@ -180,17 +137,55 @@ export default function DexBrowser({
         ))}
       </div>
 
-      <div className="-mx-4 -mt-3 flex gap-2 overflow-x-auto px-4">
-        <Pill active={status === "all"} onClick={() => filter(setStatus)("all")}>
-          Any status ({ofType.length})
-        </Pill>
-        {STATUSES.map((s) => (
-          <Pill key={s} active={status === s} onClick={() => filter(setStatus)(s)}>
-            {type === "all" && s === "in_progress" ? "In progress" : statusLabel(s, labelType)}{" "}
-            ({ofType.filter((e) => e.status === s).length})
-          </Pill>
-        ))}
-      </div>
+      {entries.length > 0 && (
+        <div className="-mx-4 -mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+          <OptionSheet
+            title="Status"
+            value={status}
+            defaultValue="all"
+            chipLabel="Status"
+            onChange={filter(setStatus)}
+            options={[
+              { value: "all" as const, label: "Any status", count: ofType.length },
+              ...STATUSES.map((s) => ({
+                value: s,
+                label: type === "all" && s === "in_progress" ? "In progress" : statusLabel(s, labelType),
+                count: ofType.filter((e) => e.status === s).length,
+              })),
+            ]}
+          />
+          <OptionSheet
+            title="Sort by"
+            icon={SortIcon}
+            value={sort}
+            onChange={filter(setSort)}
+            options={Object.entries(SORTS).map(([key, s]) => ({ value: key as SortKey, label: s.label }))}
+          />
+          <OptionSheet
+            title="Rating"
+            icon={StarIcon}
+            value={ratingFilter}
+            defaultValue="any"
+            chipLabel="Rating"
+            onChange={filter(setRatingFilter)}
+            options={RATING_FILTERS.map((r) => ({ value: r.id, label: r.label }))}
+          />
+          {genres.length > 0 && (
+            <OptionSheet
+              title="Genre"
+              icon={TagIcon}
+              value={genre}
+              defaultValue=""
+              chipLabel="Genre"
+              onChange={filter(setGenre)}
+              options={[
+                { value: "", label: "All genres" },
+                ...genres.map((g) => ({ value: g.genre, label: g.genre, count: g.count })),
+              ]}
+            />
+          )}
+        </div>
+      )}
 
       {entries.length === 0 ? (
         empty
@@ -203,6 +198,7 @@ export default function DexBrowser({
                 setQuery("");
                 setRatingFilter("any");
                 setGenre("");
+                setStatus("all");
                 setPage(1);
               }}
               className="text-sm text-amber-400 hover:underline"

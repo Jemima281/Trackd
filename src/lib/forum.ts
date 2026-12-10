@@ -18,7 +18,7 @@ export type Post = {
   likes: number;
 };
 
-const SELECT = "id, media_key, user_id, parent_id, body, spoiler, created_at, author:profiles(id, username, display_name, avatar_url), likes:media_post_likes(count)";
+const SELECT = "id, media_key, user_id, parent_id, body, spoiler, created_at, author:profiles!media_posts_user_id_fkey(id, username, display_name, avatar_url), likes:media_post_likes(count)";
 
 type Row = Omit<Post, "likes"> & { likes: { count: number }[] };
 const fromRow = (r: Row): Post => ({ ...r, likes: r.likes?.[0]?.count ?? 0 });

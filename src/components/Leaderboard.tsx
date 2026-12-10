@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import { describeError } from "@/components/LoadError";
+import OptionSheet, { TagIcon } from "@/components/OptionSheet";
 import Pager, { paginate } from "@/components/Pager";
 import RankBadge from "@/components/RankBadge";
 import { CATEGORIES, CATEGORY, type MediaType } from "@/lib/categories";
@@ -151,22 +152,20 @@ export default function Leaderboard({
           </button>
         ))}
       </div>
-      <select
-        aria-label="Genre"
-        value={genre ?? ""}
-        onChange={(e) => {
-          setGenre(e.target.value || null);
-          setPage(1);
-        }}
-        className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-amber-400 [&>option]:bg-[#15151c]"
-      >
-        <option value="">All genres</option>
-        {COMMON_GENRES.map((g) => (
-          <option key={g} value={g}>
-            {g}
-          </option>
-        ))}
-      </select>
+      <div className="flex">
+        <OptionSheet
+          title="Genre"
+          icon={TagIcon}
+          value={genre ?? ""}
+          defaultValue=""
+          chipLabel="All genres"
+          onChange={(g) => {
+            setGenre(g || null);
+            setPage(1);
+          }}
+          options={[{ value: "", label: "All genres" }, ...COMMON_GENRES.map((g) => ({ value: g, label: g }))]}
+        />
+      </div>
       <p className="text-xs text-white/40">
         {genre
           ? `All-time XP from ${genre} titles.`

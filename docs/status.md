@@ -60,6 +60,7 @@ Each file in `supabase/migrations/` is pasted into Supabase → SQL Editor
 | 0012_more_categories_forums.sql | per-title discussions (and short-lived extra categories) |
 | 0013_final_categories.sql | final 6 categories (moves old rows), global leaderboard |
 | 0014_private_profiles.sql | private accounts (friends and group-mates only) |
+| 0015_invites.sql | personal invite links; joining through one adds the inviter as a friend |
 
 ## Settings outside the code
 

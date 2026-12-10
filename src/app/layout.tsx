@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
+import InviteRedeemer from "@/components/InviteRedeemer";
 import Nav from "@/components/Nav";
 import AuthProvider from "@/components/AuthProvider";
 import PageTransition from "@/components/PageTransition";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <PageTransition />
           </Suspense>
           <XpToast />
+          <InviteRedeemer />
         </AuthProvider>
       </body>
     </html>
